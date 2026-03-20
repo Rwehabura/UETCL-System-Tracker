@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UETCL Infrastructure Tracker v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#08101a;--bg2:#0c1826;--bg3:#101f30;--bg4:#152840;--bg5:#1a3050;--bd:#182d48;--bd2:#1e3860;--bd3:#264a7a;--ac:#00c8ff;--ac2:#00ff9d;--ac3:#ff6b35;--ac4:#ffd700;--ac5:#b06aff;--tx:#e2eaf5;--tx2:#7a92b8;--tx3:#3e5878;--red:#ff3333;--ora:#ff8c42;--grn:#00cc6a;--pur:#9b5cff;--pan:#0a1520;}
+*{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;overflow:hidden;}
+body{font-family:'JetBrains Mono',monospace;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,200,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.018) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.hdr{position:relative;z-index:20;background:linear-gradient(135deg,#08101a,#0d1e32);border-bottom:2px solid var(--ac);display:flex;align-items:stretch;flex-shrink:0;height:50px;}
+.hdr-logo{background:var(--ac);color:#000;padding:0 32px 0 13px;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);display:flex;flex-direction:column;justify-content:center;min-width:100px;}
+.hdr-logo .sub{font-size:6px;letter-spacing:2px;opacity:.6;margin-top:1px;}
+.hdr-title{padding:0 12px;display:flex;flex-direction:column;justify-content:center;}
+.hdr-title h1{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.hdr-title .sub{font-size:6px;color:var(--tx3);letter-spacing:1.5px;margin-top:1px;}
+.spill{background:rgba(0,200,255,.12);border:1px solid rgba(0,200,255,.25);color:var(--ac);font-size:7px;padding:2px 7px;border-radius:2px;letter-spacing:1px;}
+.hdr-right{margin-left:auto;padding:0 9px;display:flex;align-items:center;gap:5px;}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--grn);box-shadow:0 0 4px var(--grn);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.chip{font-size:6px;color:var(--tx3);display:flex;align-items:center;gap:3px;}
+.kbar{position:relative;z-index:10;display:grid;grid-template-columns:repeat(10,1fr);gap:1px;background:var(--bd);border-bottom:1px solid var(--bd);flex-shrink:0;}
+.kpi{background:var(--bg2);padding:5px 7px;cursor:pointer;transition:background .1s;}
+.kpi:hover{background:var(--bg3);}
+.kpi .v{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--ac);line-height:1;}
+.kpi .v.g{color:var(--grn)}.kpi .v.o{color:var(--ora)}.kpi .v.r{color:var(--red)}.kpi .v.y{color:var(--ac4)}.kpi .v.p{color:var(--pur)}
+.kpi .l{font-size:6px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.app{display:grid;grid-template-columns:218px 1fr;flex:1;overflow:hidden;position:relative;z-index:2;}
+.sb{background:var(--pan);border-right:1px solid var(--bd);overflow-y:auto;display:flex;flex-direction:column;}
+.sb::-webkit-scrollbar{width:2px;}.sb::-webkit-scrollbar-thumb{background:var(--bd2);}
+.sb-sec{border-bottom:1px solid var(--bd);}
+.sb-t{padding:5px 9px;font-size:6px;letter-spacing:2.5px;color:var(--tx3);text-transform:uppercase;background:var(--bg);display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:2;}
+.sb-t::before{content:'';width:3px;height:3px;background:var(--ac);border-radius:50%;flex-shrink:0;}
+.ni{padding:6px 9px 6px 15px;font-size:8px;color:var(--tx2);cursor:pointer;transition:all .09s;display:flex;align-items:center;gap:5px;border-left:2px solid transparent;white-space:nowrap;}
+.ni:hover{background:var(--bg3);color:var(--tx);border-left-color:var(--ac);}
+.ni.active{background:rgba(0,200,255,.05);color:var(--ac);border-left-color:var(--ac);}
+.ni .ico{font-size:9px;width:11px;flex-shrink:0;}
+.nb{margin-left:auto;background:var(--bg4);color:var(--tx3);font-size:6px;padding:1px 4px;border-radius:7px;}
+.nb.r{color:var(--red);}.nb.y{color:var(--ac4);}
+.main{display:flex;flex-direction:column;overflow:hidden;}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--bd);overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:7px 11px;font-size:7px;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;transition:all .09s;white-space:nowrap;letter-spacing:.5px;flex-shrink:0;}
+.tab:hover{color:var(--tx2);}
+.tab.active{color:var(--ac);border-bottom-color:var(--ac);}
+.tab.red{color:var(--red);}.tab.nw{color:var(--ac4);}
+.content{flex:1;overflow-y:auto;padding:12px;position:relative;}
+.content::-webkit-scrollbar{width:3px;}.content::-webkit-scrollbar-thumb{background:var(--bd2);}
+.panel{display:none;}.panel.active{display:block;}
+.tb{display:flex;align-items:center;gap:5px;margin-bottom:9px;flex-wrap:wrap;}
+.tb-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;flex:1;display:flex;align-items:center;gap:6px;}
+.btn{padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;border:1px solid var(--bd2);background:var(--bg3);color:var(--tx2);border-radius:2px;cursor:pointer;transition:all .09s;white-space:nowrap;}
+.btn:hover{border-color:var(--ac);color:var(--ac);}
+.btn.pri{background:var(--ac);color:#000;border-color:var(--ac);font-weight:700;}
+.btn.pri:hover{background:#33d4ff;}
+.btn.dan{border-color:var(--red);color:var(--red);}
+.btn.sm{padding:2px 5px;font-size:6px;}
+.btn.y{border-color:var(--ac4);color:var(--ac4);}
+.sbox{display:flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--bd2);border-radius:2px;padding:0 7px;min-width:155px;}
+.sbox input{background:transparent;border:none;outline:none;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:8px;padding:4px 0;width:100%;}
+.sbox input::placeholder{color:var(--tx3);}
+.sh{display:flex;align-items:center;gap:6px;margin:11px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--bd);}
+.sh h3{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;}
+.sh .cnt{font-size:6px;color:var(--tx3);background:var(--bg3);padding:1px 5px;border-radius:7px;}
+.sh .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent);}
+.dt{width:100%;border-collapse:collapse;font-size:8px;}
+.dt thead tr{background:var(--bg2);border-bottom:2px solid var(--bd2);}
+.dt th{padding:5px 7px;text-align:left;font-size:6px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;white-space:nowrap;}
+.dt tbody tr{border-bottom:1px solid var(--bd);transition:background .07s;cursor:pointer;}
+.dt tbody tr:hover{background:var(--bg3);}
+.dt td{padding:5px 7px;color:var(--tx2);vertical-align:middle;}
+.dt td.m{font-family:'JetBrains Mono',monospace;font-size:7px;}
+.dt td.pk{color:var(--tx);font-weight:600;}.dt td.ac{color:var(--ac);}.dt td.ac2{color:var(--ac2);}.dt td.rd{color:var(--red);}.dt td.y{color:var(--ac4);}
+.bd0{display:inline-flex;align-items:center;padding:1px 5px;border-radius:2px;font-size:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.ba{background:rgba(0,204,106,.1);color:var(--grn);border:1px solid rgba(0,204,106,.2);}
+.bf{background:rgba(0,200,255,.08);color:var(--ac);border:1px solid rgba(0,200,255,.18);}
+.bp{background:rgba(255,107,53,.08);color:var(--ac3);border:1px solid rgba(255,107,53,.18);}
+.bv{background:rgba(255,215,0,.08);color:var(--ac4);border:1px solid rgba(255,215,0,.18);}
+.bs{background:rgba(62,88,120,.1);color:var(--tx3);border:1px solid var(--bd);}
+.bsc{background:rgba(255,140,66,.08);color:var(--ora);border:1px solid rgba(255,140,66,.18);}
+.bw{background:rgba(255,51,51,.1);color:var(--red);border:1px solid rgba(255,51,51,.2);}
+.bgood{background:rgba(0,204,106,.1);color:var(--grn);border:1px solid rgba(0,204,106,.2);}
+.bmarg{background:rgba(255,140,66,.1);color:var(--ora);border:1px solid rgba(255,140,66,.2);}
+.bcrit{background:rgba(255,51,51,.1);color:var(--red);border:1px solid rgba(255,51,51,.2);}
+.bopen{background:rgba(255,51,51,.1);color:var(--red);border:1px solid rgba(255,51,51,.2);}
+.bprog{background:rgba(255,140,66,.1);color:var(--ora);border:1px solid rgba(255,140,66,.2);}
+.bclosed{background:rgba(0,204,106,.1);color:var(--grn);border:1px solid rgba(0,204,106,.2);}
+.ind{display:inline-block;width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ig{background:var(--grn);box-shadow:0 0 4px var(--grn);}.ir{background:var(--red);box-shadow:0 0 4px var(--red);}
+.io{background:var(--ora);box-shadow:0 0 4px var(--ora);}.ib{background:var(--ac);box-shadow:0 0 4px var(--ac);}.igr{background:var(--tx3);}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:7px;margin-bottom:10px;}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:4px;overflow:hidden;cursor:pointer;transition:border-color .1s,transform .07s;}
+.card:hover{border-color:var(--ac);transform:translateY(-1px);}
+.ch{padding:8px 9px 6px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--bd);}
+.ch .ct{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;}
+.ch .cs{font-size:6px;color:var(--tx3);letter-spacing:1px;margin-top:2px;}
+.cb{padding:6px 9px;}
+.cr{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:7px;color:var(--tx2);border-bottom:1px solid rgba(24,45,72,.22);}
+.cr:last-child{border-bottom:none;}
+.cr .k{color:var(--tx3);}.cr .v{color:var(--tx);font-weight:600;}
+.cr .v.a{color:var(--ac)}.cr .v.g{color:var(--grn)}.cr .v.o{color:var(--ora)}.cr .v.r{color:var(--red)}.cr .v.y{color:var(--ac4)}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.md{background:var(--bg2);border:1px solid var(--bd2);border-radius:5px;width:92%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.9);}
+.md.wide{max-width:940px;}
+.mh{padding:9px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.mh h3{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;flex:1;}
+.mc{padding:13px;overflow-y:auto;flex:1;}
+.mc::-webkit-scrollbar{width:2px;}.mc::-webkit-scrollbar-thumb{background:var(--bd2);}
+.mf{padding:7px 13px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:5px;flex-shrink:0;}
+.xb{cursor:pointer;color:var(--tx3);font-size:13px;transition:color .09s;background:none;border:none;padding:2px;}
+.xb:hover{color:var(--red);}
+.fg{display:flex;flex-direction:column;gap:3px;}
+.fg label{font-size:6px;letter-spacing:2px;color:var(--tx3);text-transform:uppercase;}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--bd2);border-radius:2px;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:8px;padding:4px 6px;outline:none;transition:border-color .09s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--ac);}
+.fg select option{background:var(--bg2);}
+.fg textarea{resize:vertical;min-height:44px;line-height:1.5;}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-bottom:7px;}
+.fc{grid-column:1/-1;}
+.alert{background:rgba(255,51,51,.06);border:1px solid rgba(255,51,51,.18);border-left:3px solid var(--red);border-radius:0 2px 2px 0;padding:5px 7px;font-size:7px;color:var(--red);margin-bottom:7px;display:flex;gap:5px;line-height:1.5;}
+.alert.warn{border-left-color:var(--ora);color:var(--ora);background:rgba(255,140,66,.06);border-color:rgba(255,140,66,.18);}
+.alert.info{border-left-color:var(--ac);color:var(--ac);background:rgba(0,200,255,.06);border-color:rgba(0,200,255,.18);}
+.alert.ok{border-left-color:var(--grn);color:var(--grn);background:rgba(0,204,106,.06);border-color:rgba(0,204,106,.18);}
+.pb{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;overflow:hidden;margin-bottom:9px;}
+.pbh{background:var(--bg4);padding:5px 9px;font-size:8px;font-weight:600;border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.pr{padding:3px 9px;display:flex;justify-content:space-between;font-size:7px;border-bottom:1px solid var(--bd);color:var(--tx2);}
+.pr:last-child{border-bottom:none;}
+.pr .k{color:var(--tx3);}.pr .v{color:var(--tx);}
+.pr .v.g{color:var(--grn)}.pr .v.r{color:var(--red)}.pr .v.o{color:var(--ora)}.pr .v.y{color:var(--ac4)}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:3px;}
+.bk{background:var(--bg4);border:1px solid var(--bd);border-radius:2px;padding:4px 5px;font-size:6px;cursor:pointer;transition:all .09s;border-left:3px solid transparent;}
+.bk:hover{border-color:var(--ac);}
+.bk.al{border-left-color:var(--grn);}.bk.sl{border-left-color:var(--bd2);opacity:.5;}.bk.cr2{border-left-color:var(--red);}
+.bk .br{color:var(--ac4);font-weight:600;}.bk .bl{color:var(--tx);margin-top:1px;}.bk .ba2{color:var(--tx3);margin-top:1px;}
+.krone-block{background:var(--bg4);border:1px solid var(--bd2);border-radius:3px;overflow:hidden;margin-bottom:6px;min-width:640px;}
+.kb-hdr{background:var(--bg5);padding:5px 9px;display:flex;align-items:center;gap:7px;border-bottom:2px solid var(--bd3);}
+.kb-id{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--ac4);}
+.kth{display:grid;grid-template-columns:24px 70px 70px 1fr 1fr 90px 75px 52px 36px;gap:3px;padding:3px 7px;background:var(--bg);border-bottom:1px solid var(--bd2);}
+.kth span{font-size:6px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;}
+.pair-row{display:grid;grid-template-columns:24px 70px 70px 1fr 1fr 90px 75px 52px 36px;gap:3px;align-items:center;padding:3px 7px;border-bottom:1px solid rgba(24,45,72,.2);font-size:7px;transition:background .07s;cursor:pointer;}
+.pair-row:hover{background:rgba(0,200,255,.04);}
+.pair-row:last-child{border-bottom:none;}
+.cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;border:1px solid rgba(255,255,255,.1);}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:3px;margin-top:5px;}
+.pp-port{background:var(--bg4);border:1px solid var(--bd);border-radius:2px;padding:4px;font-size:7px;cursor:pointer;transition:all .09s;border-top:3px solid transparent;text-align:center;}
+.pp-port:hover{border-color:var(--ac);}
+.pp-port.used{border-top-color:var(--grn);}.pp-port.scada{border-top-color:var(--ora);}.pp-port.prot{border-top-color:var(--ac3);}.pp-port.voice{border-top-color:var(--ac4);}.pp-port.spare{border-top-color:var(--bd2);opacity:.4;}
+.odf-wrap{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;padding:9px;margin-bottom:9px;overflow-x:auto;}
+.op{display:flex;align-items:center;gap:4px;background:var(--bg4);border:1px solid var(--bd);border-radius:2px;padding:2px 6px;font-size:7px;color:var(--tx2);cursor:pointer;transition:all .09s;min-width:300px;margin-bottom:2px;}
+.op:hover{border-color:var(--ac);}
+.op.used{border-left:3px solid var(--grn);}.op.protection{border-left:3px solid var(--ac3);}.op.scada{border-left:3px solid var(--ora);}.op.spare{border-left:3px solid var(--bd2);opacity:.4;}.op.voice{border-left:3px solid var(--ac4);}
+.eq-rack{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;overflow:hidden;margin-bottom:9px;}
+.eq-rh{background:var(--bg4);border-bottom:2px solid var(--ac);padding:5px 9px;display:flex;align-items:center;gap:6px;font-size:8px;font-weight:600;color:var(--ac);flex-wrap:wrap;}
+.eq-slot{display:flex;align-items:stretch;border-bottom:1px solid var(--bd);font-size:7px;transition:background .07s;cursor:pointer;}
+.eq-slot:hover{background:rgba(0,200,255,.03);}
+.slot-n{width:25px;flex-shrink:0;padding:3px 5px;border-right:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--tx3);}
+.slot-m{width:72px;font-weight:600;color:var(--ac2);flex-shrink:0;padding:3px 5px;border-right:1px solid var(--bd);display:flex;align-items:center;}
+.slot-f{flex:1;color:var(--tx2);padding:3px 5px;border-right:1px solid var(--bd);display:flex;align-items:center;}
+.slot-p{padding:3px 5px;font-size:6px;color:var(--tx3);min-width:58px;display:flex;align-items:center;}
+.port-exp{display:none;padding:4px;background:rgba(0,200,255,.02);border-top:1px solid var(--bd);grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:2px;}
+.port-exp.open{display:grid;}
+.pchip{background:var(--bg4);border:1px solid var(--bd);border-radius:2px;padding:3px 4px;font-size:6px;cursor:pointer;transition:all .07s;}
+.pchip:hover{border-color:var(--ac);}
+.pchip.conn{border-left:2px solid var(--grn);}.pchip.empty{border-left:2px solid var(--bd2);opacity:.5;}
+.pchip .pn2{color:var(--ac4);font-weight:600;}.pchip .pd{color:var(--tx2);margin-top:1px;}.pchip .pt{font-size:5px;color:var(--tx3);margin-top:1px;}
+.alarm-row{display:grid;grid-template-columns:38px 54px 1fr 1fr 54px 78px 42px;gap:3px;align-items:center;padding:3px 6px;border-bottom:1px solid var(--bd);font-size:7px;}
+.alarm-row.act{background:rgba(255,51,51,.04);}
+.alarm-th{display:grid;grid-template-columns:38px 54px 1fr 1fr 54px 78px 42px;gap:3px;padding:3px 6px;background:var(--bg);border-bottom:2px solid var(--bd2);}
+.alarm-th span{font-size:6px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;}
+.ppath{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;padding:9px;margin-bottom:7px;overflow-x:auto;}
+.pnodes{display:flex;align-items:center;gap:0;min-width:max-content;}
+.pnode{flex-shrink:0;background:var(--bg4);border:1px solid var(--bd2);border-radius:2px;padding:5px 7px;text-align:center;min-width:88px;}
+.pnode .pn2{font-size:7px;font-weight:700;color:var(--tx);}
+.pnode .ps{font-size:6px;color:var(--tx3);margin-top:1px;}
+.pnode.local{border-color:var(--ac);}.pnode.remote{border-color:var(--ac2);}.pnode.ied{border-color:var(--ac3);}
+.pconn{display:flex;flex-direction:column;align-items:center;padding:0 2px;flex-shrink:0;}
+.pline{width:32px;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));}
+.plbl{font-size:5px;color:var(--tx3);margin-top:2px;}
+.opt-budget{background:var(--bg4);border:1px solid var(--bd);border-radius:3px;padding:7px 9px;margin-top:5px;}
+.opt-row{display:flex;justify-content:space-between;font-size:7px;padding:2px 0;border-bottom:1px solid rgba(24,45,72,.18);}
+.opt-row:last-child{border-bottom:none;}
+.opt-total{display:flex;justify-content:space-between;font-size:9px;font-weight:700;padding:4px 0;border-top:2px solid var(--bd2);margin-top:2px;}
+.opt-bar{height:3px;border-radius:2px;margin-top:4px;background:var(--bd);overflow:hidden;}
+.opt-fill{height:100%;border-radius:2px;}
+.maint-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:7px;margin-bottom:10px;}
+.mt{background:var(--bg2);border:1px solid var(--bd);border-radius:3px;padding:7px 9px;}
+.mt.overdue{border-left:3px solid var(--red);}.mt.soon{border-left:3px solid var(--ora);}.mt.ok{border-left:3px solid var(--grn);}.mt.none{border-left:3px solid var(--tx3);}
+.mt-title{font-size:8px;font-weight:600;color:var(--tx);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.mt-meta{font-size:7px;color:var(--tx2);line-height:1.6;}
+.mt-bar{height:3px;border-radius:2px;background:var(--bd);margin-top:4px;overflow:hidden;}
+.mt-fill{height:100%;border-radius:2px;}
+.map-cont{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:4px;overflow:hidden;}
+.map-tb{padding:6px 9px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:var(--bg3);}
+.map-wrap{overflow:auto;cursor:grab;user-select:none;}
+.map-wrap:active{cursor:grabbing;}
+.map-wrap::-webkit-scrollbar{height:2px;width:2px;}.map-wrap::-webkit-scrollbar-thumb{background:var(--bd2);}
+.ss-det{position:absolute;top:7px;right:7px;width:244px;background:var(--bg2);border:1px solid var(--bd2);border-radius:4px;padding:9px;z-index:50;display:none;}
+.ss-det.open{display:block;}
+.ssd-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;margin-bottom:2px;}
+.ssd-sub{font-size:6px;color:var(--tx3);letter-spacing:1px;margin-bottom:6px;}
+.ssd-sec{margin-top:6px;border-top:1px solid var(--bd);padding-top:5px;}
+.ssd-st{font-size:6px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;margin-bottom:3px;}
+.ssd-row{display:flex;justify-content:space-between;font-size:7px;padding:1px 0;color:var(--tx2);}
+.ssd-row .k{color:var(--tx3);}.ssd-row .v{color:var(--tx);}
+.spop{position:absolute;background:var(--bg2);border:1px solid var(--bd2);border-radius:3px;padding:7px 9px;z-index:60;width:210px;display:none;}
+.spop.open{display:block;}
+.map-leg{position:absolute;bottom:7px;left:7px;background:rgba(8,16,26,.9);border:1px solid var(--bd);border-radius:3px;padding:5px 7px;z-index:40;pointer-events:none;}
+.ml-row{display:flex;align-items:center;gap:4px;padding:1px 0;font-size:6px;color:var(--tx2);}
+.ml-line{width:15px;height:2px;border-radius:1px;flex-shrink:0;}
+.zoom-ctrl{position:absolute;top:44px;left:5px;display:flex;flex-direction:column;gap:2px;z-index:40;}
+.zc{width:20px;height:20px;background:var(--bg2);border:1px solid var(--bd);border-radius:2px;color:var(--tx2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .09s;}
+.zc:hover{border-color:var(--ac);color:var(--ac);}
+.car-item{background:var(--bg2);border:1px solid var(--bd);border-radius:3px;padding:7px 9px;margin-bottom:5px;}
+.car-hdr{display:flex;align-items:center;gap:5px;margin-bottom:4px;flex-wrap:wrap;}
+.car-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;font-size:7px;}
+.cmi .k{color:var(--tx3);font-size:6px;margin-bottom:1px;}.cmi .v{color:var(--tx);}
+.fb{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;}
+.fbt{padding:2px 6px;font-size:6px;letter-spacing:1px;border:1px solid var(--bd);background:transparent;color:var(--tx3);border-radius:7px;cursor:pointer;transition:all .09s;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+.fbt:hover{border-color:var(--ac);color:var(--ac);}
+.fbt.active{background:rgba(0,200,255,.07);border-color:var(--ac);color:var(--ac);}
+.ig2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:9px;}
+.ii{background:var(--bg3);border:1px solid var(--bd);border-radius:2px;padding:6px 7px;}
+.ii .ik{font-size:6px;color:var(--tx3);letter-spacing:1px;margin-bottom:2px;}
+.ii .iv{font-size:11px;color:var(--tx);font-weight:600;}
+.ii .iv.a{color:var(--ac);}
+.imap{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;padding:9px;margin-bottom:9px;}
+.imap-t{font-size:8px;font-weight:600;color:var(--tx);margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+.imap-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+.imap-col{background:var(--bg4);border:1px solid var(--bd);border-radius:2px;padding:6px;}
+.imap-ct{font-size:6px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;padding-bottom:2px;border-bottom:1px solid var(--bd);}
+.imap-item{font-size:7px;color:var(--tx2);padding:2px 0;border-bottom:1px solid rgba(24,45,72,.16);display:flex;align-items:center;gap:3px;line-height:1.4;}
+.imap-item:last-child{border-bottom:none;}
+.imap-item.cr{color:var(--red);}.imap-item.wa{color:var(--ora);}
+.plc-item{background:var(--bg2);border:1px solid var(--bd);border-radius:3px;padding:7px 9px;margin-bottom:5px;}
+.plc-hdr{display:flex;align-items:center;gap:5px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--bd);}
+.plc-eq{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--ac2);}
+.plc-ch{font-size:11px;color:var(--ac4);font-weight:700;}
+.plc-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:7px;}
+.plc-cell .pk2{color:var(--tx3);font-size:6px;margin-bottom:1px;}.plc-cell .pv{color:var(--tx);}
+.ip-item{background:var(--bg2);border:1px solid var(--bd);border-radius:2px;padding:5px 7px;font-size:7px;display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.ip-addr{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:var(--ac);width:115px;flex-shrink:0;}
+.kpi-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;margin-bottom:11px;}
+.kpi-tile{background:var(--bg3);border:1px solid var(--bd);border-radius:3px;padding:8px 9px;}
+.kpi-tile .kv{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;line-height:1;}
+.kpi-tile .kl{font-size:6px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.srch-ov{position:sticky;top:-12px;z-index:99;background:var(--bg2);border:1px solid var(--bd2);border-radius:0 0 3px 3px;padding:7px 9px;margin:-12px -12px 9px -12px;display:none;border-top:2px solid var(--ac);}
+.srch-ov.vis{display:block;}
+.fr-item{background:var(--bg3);border:1px solid var(--bd2);border-radius:4px;padding:9px;margin-bottom:7px;}
+.fr-hdr{display:flex;align-items:center;gap:5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--bd);}
+.fr-name{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;flex:1;}
+.fr-path{display:flex;align-items:center;overflow-x:auto;padding:4px 0;margin-bottom:6px;}
+.fr-node{flex-shrink:0;background:var(--bg4);border:1px solid var(--bd2);border-radius:2px;padding:4px 6px;text-align:center;min-width:82px;}
+.fr-node .fn{font-size:7px;font-weight:700;color:var(--tx);}
+.fr-node .fs{font-size:5px;color:var(--tx3);margin-top:1px;}
+.fr-conn{display:flex;flex-direction:column;align-items:center;padding:0 2px;flex-shrink:0;}
+.fr-line{width:30px;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));}
+.fr-lbl{font-size:5px;color:var(--tx3);margin-top:2px;}
+.otdr-hist{background:var(--bg4);border-radius:2px;padding:5px;margin-top:4px;}
+.otdr-row{display:flex;justify-content:space-between;font-size:7px;padding:2px 0;border-bottom:1px solid rgba(24,45,72,.18);}
+.otdr-row:last-child{border-bottom:none;}
+.pabx-plan{background:var(--bg3);border:1px solid var(--bd2);border-radius:3px;padding:7px 9px;margin-bottom:7px;}
+.ext-range{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--bd);font-size:7px;}
+.ext-range:last-child{border-bottom:none;}
+.cl-item{padding:4px 7px;border-bottom:1px solid var(--bd);font-size:7px;display:flex;gap:5px;}
+.cl-time{color:var(--tx3);width:100px;flex-shrink:0;font-size:6px;}
+.cable-item{background:var(--bg3);border:1px solid var(--bd);border-radius:3px;padding:7px 9px;margin-bottom:5px;}
+.cable-ref{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--ac);}
+@media print{.sb,.hdr-right,.tabs,.tb .btn,.map-tb,.zoom-ctrl{display:none!important;}.app{grid-template-columns:1fr;}.kbar{display:none;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.panel.active>*{animation:fadeUp .12s ease both;}
+::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-logo">UETCL<span class="sub">EST. 2001</span></div>
+  <div class="hdr-title">
+    <h1>Infrastructure Tracker <span style="font-size:8px;color:var(--tx3)">v4.0</span> <span class="spill" id="hdr-st">AGAGO-132SS</span></h1>
+    <div class="sub">MDF/KRONE · Port-Level · TX/RX/SG · PLC/ETL · Optical Budget · Maintenance · ISO 55001</div>
+  </div>
+  <div class="hdr-right">
+    <div class="chip"><span class="sdot"></span>OFFLINE</div>
+    <div class="chip">👤 <span id="cu">HK</span></div>
+    <button class="btn" onclick="showM('changeUser')">User</button>
+    <button class="btn" onclick="exportCSV()">CSV</button>
+    <button class="btn" onclick="exportJSON()">JSON</button>
+    <button class="btn" onclick="window.print()">Print</button>
+    <button class="btn pri" onclick="showM('addStation')">+ Station</button>
+  </div>
+</div>
+<div class="kbar">
+  <div class="kpi" onclick="showTab('overview')"><div class="v" id="k-st">7</div><div class="l">Stations</div></div>
+  <div class="kpi" onclick="showTab('krone')"><div class="v p" id="k-krone">0</div><div class="l">KRONE Blocks</div></div>
+  <div class="kpi" onclick="showTab('odf')"><div class="v g" id="k-odf">12</div><div class="l">ODF Cores</div></div>
+  <div class="kpi" onclick="showTab('map')"><div class="v y" id="k-sj">4</div><div class="l">Splice Joints</div></div>
+  <div class="kpi" onclick="showTab('power')"><div class="v y" id="k-pw">5</div><div class="l">Power Systems</div></div>
+  <div class="kpi" onclick="showTab('protection')"><div class="v o" id="k-pr">6</div><div class="l">Prot. Links</div></div>
+  <div class="kpi" onclick="showTab('maintenance')"><div class="v o" id="k-mt">0</div><div class="l">Tasks Due</div></div>
+  <div class="kpi" onclick="showTab('gaps')"><div class="v r" id="k-car">6</div><div class="l">Open CARs</div></div>
+  <div class="kpi"><div class="v g" id="k-doc">42</div><div class="l">% Documented</div></div>
+  <div class="kpi" onclick="showTab('changelog')"><div class="v p" id="k-ch">0</div><div class="l">Changes Today</div></div>
+</div>
+
+<div class="app">
+<div class="sb">
+  <div class="sb-sec"><div class="sb-t">SUBSTATIONS</div>
+    <div class="ni active" onclick="selectSt('agago');navA(this)"><span class="ico">🏭</span>Agago 132kV<span class="nb">36</span></div>
+    <div class="ni" onclick="selectSt('mukono');navA(this)"><span class="ico">🏭</span>Mukono SS<span class="nb">18</span></div>
+    <div class="ni" onclick="selectSt('opuyo');navA(this)"><span class="ico">🏭</span>Opuyo Old SS<span class="nb">14</span></div>
+    <div class="ni" onclick="selectSt('mbale');navA(this)"><span class="ico">🏭</span>Mbale Mobile<span class="nb r">⚠</span></div>
+    <div class="ni" onclick="selectSt('lugogo');navA(this)"><span class="ico">🏛</span>Lugogo NCC<span class="nb y">⚠</span></div>
+    <div class="ni" onclick="selectSt('karuma');navA(this)"><span class="ico">🏭</span>Karuma 400kV<span class="nb r">⚠</span></div>
+    <div class="ni" onclick="selectSt('tororo');navA(this)"><span class="ico">🏭</span>Tororo 132kV<span class="nb r">⚠</span></div>
+  </div>
+  <div class="sb-sec"><div class="sb-t">QUICK QUERIES</div>
+    <div class="ni" onclick="runQ('gaps_critical')"><span class="ico">🔴</span>Critical CARs</div>
+    <div class="ni" onclick="runQ('single_charger')"><span class="ico">⚡</span>Single-charger stations</div>
+    <div class="ni" onclick="runQ('placeholder_dirs')"><span class="ico">🛡</span>Unconfirmed prot. dirs</div>
+    <div class="ni" onclick="runQ('spare_cores')"><span class="ico">📡</span>Spare ODF cores</div>
+    <div class="ni" onclick="runQ('no_krone')"><span class="ico">📋</span>Missing KRONE docs</div>
+    <div class="ni" onclick="runQ('batt_untested')"><span class="ico">🔋</span>Untested batteries</div>
+    <div class="ni" onclick="runQ('opt_marginal')"><span class="ico">🔦</span>Low optical margin</div>
+    <div class="ni" onclick="runQ('plc_gap')"><span class="ico">📶</span>Undocumented PLCs</div>
+  </div>
+  <div class="sb-sec"><div class="sb-t">VIEWS</div>
+    <div class="ni" onclick="showTab('overview');navA(this)"><span class="ico">📊</span>Overview + KPIs</div>
+    <div class="ni" onclick="showTab('map');navA(this)"><span class="ico">🗺</span>National Grid Map</div>
+    <div class="ni" onclick="showTab('krone');navA(this)"><span class="ico">🔌</span>MDF/KRONE Blocks</div>
+    <div class="ni" onclick="showTab('patch');navA(this)"><span class="ico">🖧</span>Patch Panels</div>
+    <div class="ni" onclick="showTab('odf');navA(this)"><span class="ico">💡</span>ODF + Cable Schedule</div>
+    <div class="ni" onclick="showTab('equipment');navA(this)"><span class="ico">🖥</span>Equipment+Ports+Alarms</div>
+    <div class="ni" onclick="showTab('power');navA(this)"><span class="ico">⚡</span>Aux Power + Battery</div>
+    <div class="ni" onclick="showTab('protection');navA(this)"><span class="ico">🛡</span>Protection Topology</div>
+    <div class="ni" onclick="showTab('plc');navA(this)"><span class="ico">📶</span>PLC/ETL Register</div>
+    <div class="ni" onclick="showTab('fiber');navA(this)"><span class="ico">📡</span>Fiber Routes+OTDR</div>
+    <div class="ni" onclick="showTab('pabx');navA(this)"><span class="ico">📞</span>Voice/PABX</div>
+    <div class="ni" onclick="showTab('ip');navA(this)"><span class="ico">🌐</span>IP Register</div>
+    <div class="ni" onclick="showTab('maintenance');navA(this)"><span class="ico">📅</span>Maintenance Calendar</div>
+    <div class="ni" onclick="showTab('gaps');navA(this)"><span class="ico">📋</span>CAR/Gaps</div>
+    <div class="ni" onclick="showTab('changelog');navA(this)"><span class="ico">📝</span>Change Log</div>
+  </div>
+  <div class="sb-sec"><div class="sb-t">ADD RECORDS</div>
+    <div class="ni" onclick="showM('addKrone')"><span class="ico">➕</span>KRONE Block/Pair</div>
+    <div class="ni" onclick="showM('addPatch')"><span class="ico">➕</span>Patch Panel/Port</div>
+    <div class="ni" onclick="showM('addOdf')"><span class="ico">➕</span>ODF Core</div>
+    <div class="ni" onclick="showM('addCable')"><span class="ico">➕</span>Cable</div>
+    <div class="ni" onclick="showM('addSplice')"><span class="ico">➕</span>Splice Joint</div>
+    <div class="ni" onclick="showM('addEquip')"><span class="ico">➕</span>Equipment</div>
+    <div class="ni" onclick="showM('addPort')"><span class="ico">➕</span>Port Connection</div>
+    <div class="ni" onclick="showM('addAlarm')"><span class="ico">➕</span>Alarm Wiring</div>
+    <div class="ni" onclick="showM('addPower')"><span class="ico">➕</span>Power System</div>
+    <div class="ni" onclick="showM('addProt')"><span class="ico">➕</span>Protection Link</div>
+    <div class="ni" onclick="showM('addPLC')"><span class="ico">➕</span>PLC/ETL Link</div>
+    <div class="ni" onclick="showM('addRoute')"><span class="ico">➕</span>Fiber Route</div>
+    <div class="ni" onclick="showM('addIP')"><span class="ico">➕</span>IP Address</div>
+    <div class="ni" onclick="showM('addMaint')"><span class="ico">➕</span>Maintenance Task</div>
+    <div class="ni" onclick="showM('addCAR')"><span class="ico">➕</span>Corrective Action</div>
+  </div>
+</div>
+<div class="main">
+<div class="tabs" id="tabBar">
+  <div class="tab active" onclick="showTab('overview');tabA(this)">OVERVIEW</div>
+  <div class="tab" onclick="showTab('map');tabA(this)">🗺 GRID MAP</div>
+  <div class="tab nw" onclick="showTab('krone');tabA(this)">MDF/KRONE</div>
+  <div class="tab nw" onclick="showTab('patch');tabA(this)">PATCH</div>
+  <div class="tab" onclick="showTab('odf');tabA(this)">ODF/CABLES</div>
+  <div class="tab" onclick="showTab('equipment');tabA(this)">EQUIPMENT</div>
+  <div class="tab" onclick="showTab('power');tabA(this)">POWER</div>
+  <div class="tab" onclick="showTab('protection');tabA(this)">PROTECTION</div>
+  <div class="tab nw" onclick="showTab('plc');tabA(this)">PLC/ETL</div>
+  <div class="tab" onclick="showTab('fiber');tabA(this)">FIBER</div>
+  <div class="tab" onclick="showTab('pabx');tabA(this)">PABX</div>
+  <div class="tab nw" onclick="showTab('ip');tabA(this)">IP REG</div>
+  <div class="tab nw" onclick="showTab('maintenance');tabA(this)">MAINT</div>
+  <div class="tab red" onclick="showTab('gaps');tabA(this)">CARs ⚠</div>
+  <div class="tab" onclick="showTab('changelog');tabA(this)">LOG</div>
+</div>
+<div class="content" id="mainContent">
+<div class="srch-ov" id="srchOv">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+    <span style="font-size:8px;color:var(--ac);font-weight:600;" id="srchTitle">Results</span>
+    <button class="btn sm" onclick="clearSearch()">✕ Close</button>
+  </div>
+  <div id="srchRes"></div>
+</div>
+
+<div class="panel active" id="panel-overview">
+<div class="tb">
+  <div class="tb-title"><span id="ov-name">Agago 132kV Substation</span></div>
+  <div class="sbox"><span style="color:var(--tx3)">⌕</span><input type="text" id="gsearch" placeholder="Search all records..." onkeyup="globalSearch(this.value)"></div>
+  <button class="btn y" onclick="window.print()">⎙ Print</button>
+  <button class="btn" onclick="showM('addStation')">Edit Station</button>
+</div>
+<div class="kpi-tiles" id="kpiTiles"></div>
+<div class="ig2">
+  <div class="ii"><div class="ik">VOLTAGE LEVEL</div><div class="iv a" id="ov-volt">132kV</div></div>
+  <div class="ii"><div class="ik">REGION</div><div class="iv" id="ov-reg">—</div></div>
+  <div class="ii"><div class="ik">GPS COORDINATES</div><div class="iv" id="ov-gps">—</div></div>
+  <div class="ii"><div class="ik">ENGINEER IN CHARGE</div><div class="iv" id="ov-eng">—</div></div>
+</div>
+<div class="imap">
+  <div class="imap-t">⚡ Impact &amp; Dependency Map <span style="font-size:6px;color:var(--tx3);font-weight:400;margin-left:5px;">ISO 55001 criticality — what fails if a component fails</span></div>
+  <div class="imap-g">
+    <div class="imap-col"><div class="imap-ct">Power Chain</div><div id="imp-power"></div></div>
+    <div class="imap-col"><div class="imap-ct">Telecom Equipment</div><div id="imp-equip"></div></div>
+    <div class="imap-col"><div class="imap-ct">Critical Dependencies</div><div id="imp-deps"></div></div>
+  </div>
+</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;">
+  <button class="btn" onclick="showTab('krone')">MDF/KRONE →</button>
+  <button class="btn" onclick="showTab('patch')">Patch Panels →</button>
+  <button class="btn" onclick="showTab('maintenance')">Maintenance →</button>
+  <button class="btn" onclick="showTab('plc')">PLC/ETL →</button>
+  <button class="btn" onclick="showTab('ip')">IP Register →</button>
+</div>
+<div class="sh"><h3>Equipment</h3><span class="cnt" id="ov-eq-cnt">—</span><div class="ln"></div><button class="btn" onclick="showTab('equipment')">All →</button></div>
+<div class="cg" id="ov-equip"></div>
+<div class="sh"><h3>Power Status</h3><span class="cnt" id="ov-pw-cnt">—</span><div class="ln"></div><button class="btn" onclick="showTab('power')">Detail →</button></div>
+<div id="ov-power" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;"></div>
+</div>
+
+<div class="panel" id="panel-map">
+<div class="tb">
+  <div class="tb-title">Uganda National Grid — Fiber Topology</div>
+  <div class="fb" style="margin:0;padding:0;border:none;">
+    <button class="fbt active" onclick="mapFilter('all',this)">ALL</button>
+    <button class="fbt" onclick="mapFilter('opgw',this)">OPGW</button>
+    <button class="fbt" onclick="mapFilter('adss',this)">ADSS</button>
+    <button class="fbt" onclick="mapFilter('active',this)">ACTIVE</button>
+    <button class="fbt" onclick="mapFilter('gap',this)">GAPS</button>
+  </div>
+  <button class="btn pri" onclick="showM('addSplice')">+ Splice Joint</button>
+  <button class="btn" onclick="showM('addRoute')">+ Route</button>
+  <span style="font-size:6px;color:var(--tx3);">Drag nodes to reposition · Click for detail</span>
+</div>
+<div class="map-cont">
+  <div class="zoom-ctrl">
+    <button class="zc" onclick="mapZoom(1.25)">+</button>
+    <button class="zc" onclick="mapZoom(0.8)">−</button>
+    <button class="zc" onclick="mapReset()" style="font-size:7px;">⟳</button>
+  </div>
+  <div class="map-wrap" id="mapWrap">
+    <svg id="gridMap" width="900" height="640" viewBox="0 0 900 640" style="background:var(--bg2);">
+      <path d="M200,80 L350,50 L520,70 L620,100 L680,180 L700,280 L680,380 L620,450 L550,500 L450,520 L320,510 L220,470 L160,380 L140,280 L160,180 Z" fill="none" stroke="var(--bd)" stroke-width="1" stroke-dasharray="4 4" opacity=".28"/>
+      <ellipse cx="500" cy="490" rx="88" ry="53" fill="rgba(0,100,200,.06)" stroke="rgba(0,150,255,.1)" stroke-width="1"/>
+      <text x="500" y="493" text-anchor="middle" style="font-size:7px;fill:rgba(0,150,255,.22);font-family:'JetBrains Mono',monospace;">Lake Victoria</text>
+      <ellipse cx="165" cy="270" rx="18" ry="50" fill="rgba(0,100,200,.05)" stroke="rgba(0,150,255,.08)" stroke-width="1"/>
+      <ellipse cx="400" cy="310" rx="50" ry="24" fill="rgba(0,100,200,.04)" stroke="rgba(0,150,255,.07)" stroke-width="1"/>
+      <text x="400" y="313" text-anchor="middle" style="font-size:6px;fill:rgba(0,150,255,.18);font-family:'JetBrains Mono',monospace;">L. Kyoga</text>
+      <g opacity=".05" stroke="var(--ac)" stroke-width=".5">
+        <line x1="0" y1="160" x2="900" y2="160"/><line x1="0" y1="320" x2="900" y2="320"/><line x1="0" y1="480" x2="900" y2="480"/>
+        <line x1="225" y1="0" x2="225" y2="640"/><line x1="450" y1="0" x2="450" y2="640"/><line x1="675" y1="0" x2="675" y2="640"/>
+      </g>
+      <g id="fiberSvg"></g><g id="spliceSvg"></g><g id="nodesSvg"></g>
+    </svg>
+  </div>
+  <div class="map-leg">
+    <div style="font-size:6px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;">LEGEND</div>
+    <div class="ml-row"><div class="ml-line" style="background:var(--ac)"></div>OPGW active</div>
+    <div class="ml-row"><div class="ml-line" style="background:var(--pur)"></div>ADSS active</div>
+    <div class="ml-row"><div class="ml-line" style="background:var(--red)"></div>Gap / undocumented</div>
+    <div class="ml-row"><span style="width:7px;height:7px;background:var(--ac);border-radius:50%;display:inline-block;"></span>132kV+</div>
+    <div class="ml-row"><span style="width:6px;height:6px;background:var(--grn);border-radius:50%;display:inline-block;"></span>66kV/33kV</div>
+    <div class="ml-row"><span style="width:5px;height:5px;background:var(--ac4);border-radius:50%;display:inline-block;"></span>Splice joint</div>
+  </div>
+  <div class="ss-det" id="ssDet">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+      <div><div class="ssd-title" id="ssd-name">—</div><div class="ssd-sub" id="ssd-tag">—</div></div>
+      <button class="xb" onclick="closeSSD()">✕</button>
+    </div>
+    <div class="ssd-sec"><div class="ssd-st">Station Info</div>
+      <div class="ssd-row"><span class="k">Voltage</span><span class="v" id="ssd-v">—</span></div>
+      <div class="ssd-row"><span class="k">Region</span><span class="v" id="ssd-r">—</span></div>
+      <div class="ssd-row"><span class="k">GPS</span><span class="v" style="font-size:6px;" id="ssd-gps">—</span></div>
+    </div>
+    <div class="ssd-sec"><div class="ssd-st">Telecom</div><div id="ssd-tel"></div></div>
+    <div class="ssd-sec"><div class="ssd-st">Power</div><div id="ssd-pw"></div></div>
+    <div class="ssd-sec"><div class="ssd-st">Doc Status</div><div id="ssd-doc"></div></div>
+    <div style="margin-top:7px;"><button class="btn" style="width:100%;" onclick="goToSt()">Open Full Record →</button></div>
+  </div>
+  <div class="spop" id="spop">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+      <span style="font-size:8px;font-weight:700;color:var(--ac);" id="spop-id">—</span>
+      <button class="xb" onclick="closeSpop()">✕</button>
+    </div>
+    <div id="spop-body"></div>
+    <button class="btn sm" style="margin-top:5px;width:100%;" onclick="openOTDR()">OTDR History →</button>
+  </div>
+</div>
+<div class="sh" style="margin-top:10px;"><h3>Splice Joint Register</h3><span class="cnt" id="sj-cnt">0 joints</span><div class="ln"></div><button class="btn" onclick="showM('addSplice')">+ Add Joint</button></div>
+<table class="dt" id="sjTable">
+  <thead><tr><th>ID</th><th>ROUTE</th><th>GPS</th><th>CHAINAGE</th><th>TOWER</th><th>ENCLOSURE</th><th>CABLE</th><th>CORES</th><th>METHOD</th><th>DATE</th><th>TECHNICIAN</th><th>OTDR DATE</th><th>ATTEN dB</th><th>STATUS</th><th>OTDR LOG</th></tr></thead>
+  <tbody id="sjBody"></tbody>
+</table>
+</div>
+
+<div class="panel" id="panel-krone">
+<div class="tb">
+  <div class="tb-title">MDF / IDF / KRONE Block Register <span class="bd0 ba" style="margin-left:4px;">ISO 14763-3</span></div>
+  <div class="fb" style="margin:0;padding:0;border:none;">
+    <button class="fbt active" onclick="filterK('all',this)">ALL</button>
+    <button class="fbt" onclick="filterK('data',this)">DATA</button>
+    <button class="fbt" onclick="filterK('protection',this)">PROTECTION</button>
+    <button class="fbt" onclick="filterK('voice',this)">VOICE</button>
+    <button class="fbt" onclick="filterK('power',this)">POWER</button>
+    <button class="fbt" onclick="filterK('spare',this)">SPARE</button>
+  </div>
+  <button class="btn pri" onclick="showM('addKrone')">+ Block / Pair</button>
+</div>
+<div class="alert info">Each KRONE LSA-PLUS block = 10 pairs. Document every pair: FROM terminal designation (e.g. +Y01.U.03-X1:1) → TO terminal (+Y01.U.03/100.D2). Traffic type and signal level mandatory per consultant review. Lugogo NCC: ALL blocks absent — P1 priority.</div>
+<div class="sh"><h3>KRONE Blocks</h3><span class="cnt" id="krone-cnt">—</span><div class="ln"></div><span style="font-size:6px;color:var(--tx3);">STATION: <span id="krone-st">—</span></span></div>
+<div style="overflow-x:auto;" id="kroneWrap"></div>
+<div class="sh"><h3>Pair Register Table</h3><div class="ln"></div></div>
+<table class="dt" id="kroneTable">
+  <thead><tr><th>BLOCK ID</th><th>PANEL</th><th>PAIR #</th><th>WIRE A</th><th>WIRE B</th><th>FROM TERMINAL</th><th>TO TERMINAL</th><th>TRAFFIC TYPE</th><th>SIGNAL LEVEL</th><th>VERIFIED</th><th>DRG REF</th></tr></thead>
+  <tbody id="kroneBody"></tbody>
+</table>
+</div>
+
+<div class="panel" id="panel-patch">
+<div class="tb">
+  <div class="tb-title">Patch Panel Register — Port Level <span class="bd0 bsc" style="margin-left:4px;">TX · RX · SG explicit</span></div>
+  <button class="btn pri" onclick="showM('addPatch')">+ Panel / Port</button>
+</div>
+<div class="alert info">Each port: incomer ODF core ref · front-side jumper destination · TX · RX · SG as SEPARATE fields. Signal Ground (SG) mandatory for SCADA serial interfaces (RS-232/RS-485). Consultant letter explicitly required SG documentation at all stations.</div>
+<div id="patchView"></div>
+</div>
+
+<div class="panel" id="panel-odf">
+<div class="tb">
+  <div class="tb-title">ODF Core Register + Cable Schedule + Optical Budget</div>
+  <div class="fb" style="margin:0;padding:0;border:none;">
+    <button class="fbt active" onclick="filterO('all',this)">ALL</button>
+    <button class="fbt" onclick="filterO('used',this)">ACTIVE</button>
+    <button class="fbt" onclick="filterO('spare',this)">SPARE</button>
+    <button class="fbt" onclick="filterO('protection',this)">PROT</button>
+    <button class="fbt" onclick="filterO('scada',this)">SCADA</button>
+  </div>
+  <button class="btn pri" onclick="showM('addOdf')">+ Core</button>
+  <button class="btn" onclick="showM('addCable')">+ Cable</button>
+  <button class="btn" onclick="exportCSV()">CSV Export</button>
+</div>
+<div class="sh"><h3>Cable Schedule</h3><span class="cnt" id="cable-cnt">—</span><div class="ln"></div></div>
+<div id="cableSched"></div>
+<div class="sh"><h3>ODF Rack Visual</h3><span class="cnt" id="odf-cnt">—</span><div class="ln"></div></div>
+<div class="odf-wrap" id="odfRack"></div>
+<div class="sh"><h3>Core Register</h3><div class="ln"></div><span style="font-size:6px;color:var(--tx3);">ISO 14763-3 · IEC 61300 · SG field per consultant requirement</span></div>
+<table class="dt" id="odfTable">
+  <thead><tr><th>CORE</th><th>CABLE</th><th>COLOR</th><th>FROM EQUIP</th><th>FROM PORT</th><th>TO EQUIP</th><th>TO PORT</th><th>TRAFFIC</th><th>TX/RX</th><th>SG REF</th><th>STANDARD</th><th>CONN</th><th>STATUS</th><th>NOTES</th><th>DEL</th></tr></thead>
+  <tbody id="odfBody"></tbody>
+</table>
+</div>
+
+<div class="panel" id="panel-equipment">
+<div class="tb">
+  <div class="tb-title">Equipment · Module Slots · Per-Port Connections · Alarm Wiring</div>
+  <button class="btn pri" onclick="showM('addEquip')">+ Equipment</button>
+  <button class="btn" onclick="showM('addPort')">+ Port</button>
+  <button class="btn" onclick="showM('addAlarm')">+ Alarm</button>
+</div>
+<div id="equipDetail"></div>
+<div class="sh"><h3>Alarm Wiring Register — FAMO1-IM F2–F5</h3><span class="cnt" id="alarm-cnt">—</span><div class="ln"></div><span style="font-size:6px;color:var(--tx3);">IEC 61850 — each input mapped to physical device</span></div>
+<div class="alarm-th"><span>INPUT ID</span><span>SLOT</span><span>SOURCE DEVICE</span><span>DESCRIPTION</span><span>STATE</span><span>CABLE/TERMINAL</span><span>STATUS</span></div>
+<div id="alarmReg"></div>
+</div>
+
+<div class="panel" id="panel-power">
+<div class="tb">
+  <div class="tb-title">Auxiliary Power + Battery State + SPOF Dependency Chain</div>
+  <button class="btn pri" onclick="showM('addPower')">+ Power System</button>
+</div>
+<div id="powerDetail"></div>
+</div>
+
+<div class="panel" id="panel-protection">
+<div class="tb">
+  <div class="tb-title">Protection Channel Topology — End-to-End <span class="bd0 bf">IEC 60834-1</span></div>
+  <button class="btn pri" onclick="showM('addProt')">+ Protection Link</button>
+</div>
+<div id="protBanners"></div>
+<div class="sh"><h3>Path Diagrams</h3><div class="ln"></div><span style="font-size:6px;color:var(--tx3);">Local IED → Mux → ODF → Fiber → ODF → Mux → Remote IED</span></div>
+<div id="protPaths"></div>
+<div class="sh"><h3>All Links</h3><div class="ln"></div></div>
+<table class="dt"><thead><tr><th>LINE</th><th>TYPE</th><th>LOCAL ST</th><th>LOCAL IED</th><th>LOCAL MUX</th><th>ODF CORES</th><th>FIBER</th><th>REMOTE IED</th><th>REMOTE ST</th><th>CABLE</th><th>VERIFIED</th><th>STATUS</th></tr></thead>
+<tbody id="protBody"></tbody></table>
+</div>
+
+<div class="panel" id="panel-plc">
+<div class="tb">
+  <div class="tb-title">PLC / ETL Register — Power Line Carrier <span class="bd0 bp">IEC 60834-1</span></div>
+  <button class="btn pri" onclick="showM('addPLC')">+ PLC Link</button>
+</div>
+<div class="alert info">Channel numbers (LINK 24, LINK 31) are critical operational data. Opuyo QT07 = "ETL42 DIR:OPUYO LINK 31" — LINK 31 is the PLC channel number for restoration. Karuma ETL600 (Kawanda/Kole/Olwiyo): completely undocumented.</div>
+<div id="plcList"></div>
+<div class="sh"><h3>Register Table</h3><div class="ln"></div></div>
+<table class="dt"><thead><tr><th>STATION</th><th>EQUIP</th><th>CHANNEL</th><th>FREQ Hz</th><th>POWER LINE</th><th>COUPLING</th><th>48VDC SUPPLY</th><th>REMOTE ST</th><th>REMOTE EQUIP</th><th>LAST TEST</th><th>STATUS</th></tr></thead>
+<tbody id="plcBody"></tbody></table>
+</div>
+
+<div class="panel" id="panel-fiber">
+<div class="tb">
+  <div class="tb-title">Fiber Routes — Physical Infrastructure + Optical Budget + OTDR History</div>
+  <button class="btn pri" onclick="showM('addRoute')">+ Route</button>
+</div>
+<div id="fiberList"></div>
+</div>
+
+<div class="panel" id="panel-pabx">
+<div class="tb">
+  <div class="tb-title">Voice / PABX Infrastructure + Numbering Plan</div>
+  <button class="btn pri" onclick="showM('addPabx')">+ PABX Record</button>
+</div>
+<div class="alert info">CORRECTION: Agago OmniPCX GD4 → EPOI1-IM N09 X5 (not X1–X4). AP8 → X5–X8. PRA-T2 → X1–X2. CS3 → LAN1/2. Source: Sheet 37.</div>
+<div class="sh"><h3>Numbering Plan — ITU-T E.164</h3><div class="ln"></div></div>
+<div id="pabxPlan"></div>
+<div class="sh"><h3>Module Register</h3><div class="ln"></div></div>
+<table class="dt"><thead><tr><th>STATION</th><th>SYSTEM</th><th>MODULE</th><th>FUNCTION</th><th>ETH PORT</th><th>G.703 TRIB</th><th>DDI</th><th>EXT BLOCK</th><th>TRUNK GRP</th><th>STATUS</th></tr></thead>
+<tbody id="pabxBody"></tbody></table>
+</div>
+
+<div class="panel" id="panel-ip">
+<div class="tb">
+  <div class="tb-title">IP Address Register — NMS / SNMP / Management <span class="bd0 bf">IEC 62351</span></div>
+  <button class="btn pri" onclick="showM('addIP')">+ IP Address</button>
+  <div class="fb" style="margin:0;padding:0;border:none;">
+    <button class="fbt active" onclick="ipFilt('all',this)">ALL STATIONS</button>
+    <button class="fbt" onclick="ipFilt('current',this)">THIS STATION</button>
+  </div>
+</div>
+<div id="ipView"></div>
+</div>
+
+<div class="panel" id="panel-maintenance">
+<div class="tb">
+  <div class="tb-title">Maintenance Calendar — ISO 55001 §8.1 <span class="bd0 ba">Scheduled Tasks</span></div>
+  <button class="btn pri" onclick="showM('addMaint')">+ Task</button>
+  <button class="btn y" onclick="autoGenMaint()">⚙ Auto-Generate Tasks</button>
+  <div class="fb" style="margin:0;padding:0;border:none;">
+    <button class="fbt active" onclick="filtM('all',this)">ALL</button>
+    <button class="fbt" onclick="filtM('overdue',this)">OVERDUE</button>
+    <button class="fbt" onclick="filtM('soon',this)">DUE SOON</button>
+    <button class="fbt" onclick="filtM('ok',this)">OK</button>
+  </div>
+</div>
+<div id="maintSummary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;"></div>
+<div class="sh"><h3>Task Schedule</h3><span class="cnt" id="maint-cnt">—</span><div class="ln"></div></div>
+<div class="maint-grid" id="maintGrid"></div>
+<div class="sh"><h3>Completion History</h3><div class="ln"></div></div>
+<table class="dt"><thead><tr><th>DATE</th><th>STATION</th><th>TASK TYPE</th><th>ASSET</th><th>TECHNICIAN</th><th>RESULT</th><th>MEASURED</th><th>CAR RAISED</th></tr></thead>
+<tbody id="maintHist"></tbody></table>
+</div>
+
+<div class="panel" id="panel-gaps">
+<div class="tb">
+  <div class="tb-title" style="color:var(--red);">⚠ Corrective Action Register <span style="font-size:6px;color:var(--tx3);font-weight:400;">ISO 9001 §10.2</span></div>
+  <button class="btn pri" onclick="showM('addCAR')">+ New CAR</button>
+</div>
+<div id="carStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px;"></div>
+<div class="fb" id="carFil">
+  <button class="fbt active" onclick="filtC('all',this)">ALL</button>
+  <button class="fbt" onclick="filtC('open',this)">OPEN</button>
+  <button class="fbt" onclick="filtC('in_progress',this)">IN PROGRESS</button>
+  <button class="fbt" onclick="filtC('closed',this)">CLOSED</button>
+  <button class="fbt" onclick="filtC('critical',this)">CRITICAL</button>
+</div>
+<div id="carList"></div>
+</div>
+
+<div class="panel" id="panel-changelog">
+<div class="tb">
+  <div class="tb-title">Audit Trail — Change Log <span style="font-size:6px;color:var(--tx3);">ISO 55001 §6.3</span></div>
+  <button class="btn dan" onclick="clearLog()">Clear Log</button>
+</div>
+<table class="dt"><thead><tr><th>TIMESTAMP</th><th>USER</th><th>STATION</th><th>RECORD TYPE</th><th>FIELD</th><th>PREVIOUS</th><th>NEW VALUE</th></tr></thead>
+<tbody id="clBody"></tbody></table>
+</div>
+
+</div></div></div>
+
+<!-- MODALS -->
+<div class="mo" id="modal-addStation"><div class="md"><div class="mh"><h3>Add / Edit Substation</h3><button class="xb" onclick="closeM('addStation')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Station Name</label><input id="f-sname" placeholder="Agago 132kV Substation"></div>
+  <div class="fg"><label>Code (ID)</label><input id="f-scode" placeholder="agago"></div>
+  <div class="fg"><label>Voltage</label><select id="f-svolt"><option>400kV</option><option>220kV</option><option>132kV</option><option>66kV</option><option>33kV</option><option>11kV</option><option>NCC</option></select></div>
+  <div class="fg"><label>Region</label><input id="f-sreg"></div>
+  <div class="fg"><label>GPS (lat, lon)</label><input id="f-sgps" placeholder="2.4512, 33.1891"></div>
+  <div class="fg"><label>Engineer</label><input id="f-seng"></div>
+  <div class="fg"><label>Map X (0–900)</label><input id="f-smx" type="number"></div>
+  <div class="fg"><label>Map Y (0–640)</label><input id="f-smy" type="number"></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-snotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addStation')">Cancel</button><button class="btn pri" onclick="saveSt()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addKrone"><div class="md"><div class="mh"><h3>Add KRONE Block / Pair</h3><button class="xb" onclick="closeM('addKrone')">✕</button></div><div class="mc">
+<div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;margin-bottom:6px;color:var(--ac4);">BLOCK DETAILS</div>
+<div class="fgrid">
+  <div class="fg"><label>Block ID (new or existing)</label><input id="f-kbid" placeholder="KB-MDF-01" list="kbl"><datalist id="kbl"></datalist></div>
+  <div class="fg"><label>Panel / Cabinet</label><input id="f-kpanel" placeholder="MDF Panel A Row 3"></div>
+  <div class="fg"><label>Block Type</label><select id="f-ktype"><option>LSA-PLUS (10 pair)</option><option>KRONE SCM (8 pair)</option><option>Phoenix Contact 16 pair</option><option>Custom</option></select></div>
+  <div class="fg"><label>Drawing Reference</label><input id="f-kdrg" placeholder="Sheet 02 MDF Documentation"></div>
+</div>
+<div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;margin:9px 0 6px;color:var(--ac4);">PAIR DETAILS</div>
+<div class="fgrid">
+  <div class="fg"><label>Pair Number</label><input id="f-kpnum" type="number" placeholder="1" min="1"></div>
+  <div class="fg"><label>Wire A Color</label><select id="f-kpca"><option>White/Blue</option><option>White/Orange</option><option>White/Green</option><option>White/Brown</option><option>White/Grey</option><option>Red/Blue</option><option>Red/Orange</option><option>Red/Green</option><option>Red/Brown</option><option>Red/Grey</option><option>Blue</option><option>Orange</option><option>Green</option><option>Brown</option><option>Grey</option></select></div>
+  <div class="fg"><label>Wire B Color</label><select id="f-kpcb"><option>Blue/White</option><option>Orange/White</option><option>Green/White</option><option>Brown/White</option><option>Grey/White</option><option>Blue</option><option>Orange</option><option>Green</option><option>Brown</option><option>Grey</option></select></div>
+  <div class="fg"><label>FROM Terminal Designation</label><input id="f-kpfrom" placeholder="+Y01.U.03-X1:1"></div>
+  <div class="fg"><label>TO Terminal Designation</label><input id="f-kpto" placeholder="+Y01.U.03/100.D2"></div>
+  <div class="fg"><label>Traffic Type</label><select id="f-kptraffic"><option value="">—</option><option>E1 (2Mbps)</option><option>G.703 Data</option><option>Protection (TEPI1)</option><option>SCADA TX</option><option>SCADA RX</option><option>SCADA SG</option><option>Voice/Audio</option><option>DC Power (+48V)</option><option>DC Power (0V)</option><option>DC Power (+110V)</option><option>Alarm Input</option><option>Alarm Output</option><option>Ethernet</option><option>Spare</option></select></div>
+  <div class="fg"><label>Signal Level</label><select id="f-kpsig"><option>Low Level (balanced)</option><option>RS-232</option><option>RS-485</option><option>G.703 75Ω</option><option>G.703 120Ω</option><option>48VDC</option><option>110VDC</option><option>Audio 600Ω</option><option>Dry Contact</option></select></div>
+  <div class="fg"><label>Verified</label><select id="f-kpver"><option value="no">Not Verified</option><option value="yes">Verified</option></select></div>
+</div>
+</div><div class="mf"><button class="btn" onclick="closeM('addKrone')">Cancel</button><button class="btn pri" onclick="saveKrone()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addPatch"><div class="md"><div class="mh"><h3>Add Patch Panel / Port</h3><button class="xb" onclick="closeM('addPatch')">✕</button></div><div class="mc">
+<div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;margin-bottom:6px;color:var(--ac4);">PANEL DETAILS</div>
+<div class="fgrid">
+  <div class="fg"><label>Panel ID</label><input id="f-ppid" placeholder="PP-SCADA-01" list="ppl"><datalist id="ppl"></datalist></div>
+  <div class="fg"><label>Panel Type</label><select id="f-pptype"><option>Fiber LC/APC</option><option>Fiber SC/APC</option><option>Fiber LC/UPC</option><option>Copper Cat5e</option><option>Copper Cat6</option><option>E1 BNC 75Ω</option><option>E1 RJ45 120Ω</option></select></div>
+  <div class="fg"><label>Number of Ports</label><input id="f-ppn" type="number" placeholder="24"></div>
+  <div class="fg"><label>Cabinet Location</label><input id="f-pploc" placeholder="+Y01 Telecom Rack"></div>
+</div>
+<div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;margin:9px 0 6px;color:var(--ac4);">PORT CONNECTION</div>
+<div class="fgrid">
+  <div class="fg"><label>Port Number</label><input id="f-pppn" type="number" min="1" placeholder="1"></div>
+  <div class="fg"><label>Incomer — ODF Core / Cable Ref</label><input id="f-ppinc" placeholder="ODF-01 Core 9 (W902)"></div>
+  <div class="fg"><label>Front Port Jumper Destination</label><input id="f-ppjmp" placeholder="SCADA FEP Server Port 3"></div>
+  <div class="fg"><label>Traffic Type</label><select id="f-pptraf"><option>SCADA Data</option><option>STM-1</option><option>E1 2Mbps</option><option>Ethernet</option><option>Protection</option><option>Voice</option><option>Spare</option></select></div>
+  <div class="fg"><label>TX — cable/core reference</label><input id="f-pptx" placeholder="Core 9a → SCADA Server TX"></div>
+  <div class="fg"><label>RX — cable/core reference</label><input id="f-pprx" placeholder="Core 9b → SCADA Server RX"></div>
+  <div class="fg"><label>SG (Signal Ground) ref — MANDATORY for SCADA</label><input id="f-ppsg" placeholder="Core 9c / Earth bar -X01"></div>
+  <div class="fg"><label>Status</label><select id="f-ppstat"><option value="used">Active</option><option value="scada">SCADA</option><option value="prot">Protection</option><option value="voice">Voice</option><option value="spare">Spare</option></select></div>
+</div>
+</div><div class="mf"><button class="btn" onclick="closeM('addPatch')">Cancel</button><button class="btn pri" onclick="savePatch()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addOdf"><div class="md"><div class="mh"><h3>Add ODF Core Record</h3><button class="xb" onclick="closeM('addOdf')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Core #</label><input id="f-ocore" type="number" placeholder="1"></div>
+  <div class="fg"><label>Cable Reference</label><input id="f-ocable" placeholder="W902"></div>
+  <div class="fg"><label>Pair Color Code</label><input id="f-ocolor" placeholder="WH/BU"></div>
+  <div class="fg"><label>From Equipment</label><input id="f-ofrom" placeholder="FOX615 N18 SAMO3-IM"></div>
+  <div class="fg"><label>From Port</label><input id="f-ofport" placeholder="X2 PORT2 U-16.2"></div>
+  <div class="fg"><label>To Equipment</label><input id="f-oto" placeholder="ODF DIR: Gulu SS"></div>
+  <div class="fg"><label>To Port</label><input id="f-otport" placeholder="ODF-01 Core 1"></div>
+  <div class="fg"><label>Traffic Type</label><select id="f-otraffic"><option value="">—</option><option>STM-16</option><option>STM-4</option><option>STM-1</option><option>Protection (TEPI1)</option><option>SCADA/Data</option><option>Ethernet LAN</option><option>G.703 E1</option><option>Voice/PABX</option><option>Optical Protection</option><option>Spare</option></select></div>
+  <div class="fg"><label>TX / RX</label><select id="f-otxrx"><option value="">—</option><option>TX</option><option>RX</option><option>BIDIR</option></select></div>
+  <div class="fg"><label>SG Reference</label><input id="f-osg" placeholder="Earth bar -X01 / N/A (optical)"></div>
+  <div class="fg"><label>Fiber Standard</label><select id="f-ostd"><option>G.652D (SMF)</option><option>G.657 (Bend Ins.)</option><option>G.651 (MMF)</option></select></div>
+  <div class="fg"><label>Connector Type</label><select id="f-oconn"><option>LC/APC</option><option>LC/UPC</option><option>SC/APC</option><option>SC/UPC</option><option>FC/APC</option></select></div>
+  <div class="fg"><label>Status</label><select id="f-ostat"><option value="used">Active</option><option value="spare">Spare</option><option value="protection">Protection</option><option value="scada">SCADA</option><option value="voice">Voice</option></select></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-onotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addOdf')">Cancel</button><button class="btn pri" onclick="saveOdf()">Save Core</button></div></div></div>
+
+<div class="mo" id="modal-addCable"><div class="md"><div class="mh"><h3>Add Cable Schedule Entry</h3><button class="xb" onclick="closeM('addCable')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Cable Reference</label><input id="f-cref" placeholder="W902"></div>
+  <div class="fg"><label>Cable Type</label><select id="f-ctype"><option>V9KZ (Fiber Jumper)</option><option>V9KG (LAN CAT6)</option><option>V9UKa (Multi-core Copper)</option><option>V9VKa (Alarm Cable)</option><option>V9JA (Multi-core)</option><option>OPGW</option><option>ADSS</option><option>SMF Direct Buried</option></select></div>
+  <div class="fg"><label>From</label><input id="f-cfrom" placeholder="FOX615 N18 SAMO3 X2"></div>
+  <div class="fg"><label>To</label><input id="f-cto" placeholder="ODF-01 Panel Port 2"></div>
+  <div class="fg"><label>Length</label><input id="f-clen" placeholder="20m"></div>
+  <div class="fg"><label>Core Count</label><input id="f-ccores" type="number" placeholder="2"></div>
+  <div class="fg"><label>Drawing Reference</label><input id="f-cdrg" placeholder="Sheet 30"></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-cnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addCable')">Cancel</button><button class="btn pri" onclick="saveCable()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addSplice"><div class="md wide"><div class="mh"><h3>Add Splice Joint Record</h3><button class="xb" onclick="closeM('addSplice')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Joint ID</label><input id="f-jid" placeholder="SJ-AG-003"></div>
+  <div class="fg"><label>Fiber Route</label><input id="f-jroute" placeholder="Agago — Gulu Trunk"></div>
+  <div class="fg"><label>GPS (lat, lon)</label><input id="f-jgps" placeholder="2.5000, 32.9000"></div>
+  <div class="fg"><label>Chainage (km)</label><input id="f-jchain" type="number" step="0.1" placeholder="12.5"></div>
+  <div class="fg"><label>Tower / Pole Ref</label><input id="f-jtower" placeholder="T-045"></div>
+  <div class="fg"><label>Enclosure Type</label><select id="f-jenc"><option>Inline (aerial)</option><option>Dome (buried)</option><option>Horizontal (underground)</option><option>Wall mounted</option></select></div>
+  <div class="fg"><label>Cable Type</label><select id="f-jctype"><option>OPGW</option><option>ADSS</option><option>SMF Direct Buried</option></select></div>
+  <div class="fg"><label>Total Cores</label><input id="f-jcores" type="number" placeholder="48"></div>
+  <div class="fg"><label>Spliced Cores</label><input id="f-jspliced" type="number" placeholder="24"></div>
+  <div class="fg"><label>Splice Method</label><select id="f-jmethod"><option>Fusion splice</option><option>Mechanical splice</option></select></div>
+  <div class="fg"><label>Date Installed</label><input id="f-jdate" type="date"></div>
+  <div class="fg"><label>Technician / Contractor</label><input id="f-jtech" placeholder="Name / Company"></div>
+  <div class="fg"><label>OTDR Test Date</label><input id="f-jotdr" type="date"></div>
+  <div class="fg"><label>Attenuation (dB)</label><input id="f-jatten" type="number" step="0.01" placeholder="0.12"></div>
+  <div class="fg"><label>Map X</label><input id="f-jmx" type="number"></div>
+  <div class="fg"><label>Map Y</label><input id="f-jmy" type="number"></div>
+  <div class="fg"><label>Status</label><select id="f-jstat"><option value="active">Active / Good</option><option value="degraded">Degraded</option><option value="failed">Failed</option><option value="unverified">Unverified</option></select></div>
+  <div class="fg fc"><label>Core Allocation Notes</label><textarea id="f-jnotes" placeholder="Core 1-12: STM-16&#10;Core 13-24: Protection&#10;Core 25-48: Spare"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addSplice')">Cancel</button><button class="btn pri" onclick="saveSplice()">Save Joint</button></div></div></div>
+
+<div class="mo" id="modal-addEquip"><div class="md"><div class="mh"><h3>Add Equipment Record</h3><button class="xb" onclick="closeM('addEquip')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Type</label><select id="f-etype"><option>FOX615 Multiplexer</option><option>UMUX 1500</option><option>OmniPCX PABX</option><option>ETL41 PLC</option><option>ETL42 PLC</option><option>ETL600 PLC</option><option>SWT3000</option><option>NSD 570</option><option>TTC 110</option><option>SNOM IP Phone</option><option>ODF Panel</option><option>MDF/KRONE Panel</option><option>Patch Panel</option><option>48VDC Charger</option><option>110VDC Charger</option><option>110/48VDC Converter</option><option>Other</option></select></div>
+  <div class="fg"><label>Serial Number</label><input id="f-eserial" placeholder="HE598812"></div>
+  <div class="fg"><label>Location / Cabinet</label><input id="f-eloc" placeholder="+Y01.U.03"></div>
+  <div class="fg"><label>Manufacturer</label><input id="f-emake" placeholder="ABB"></div>
+  <div class="fg"><label>Year Installed</label><input id="f-eyear" placeholder="2024"></div>
+  <div class="fg"><label>Drawing Reference</label><input id="f-edrg" placeholder="Sheet 04"></div>
+  <div class="fg"><label>Depends On (power)</label><input id="f-edeps" placeholder="48VDC Bus / DUPF1-IM"></div>
+  <div class="fg"><label>SPOF?</label><select id="f-ecrit"><option value="no">No</option><option value="yes">Yes — Single Point of Failure</option></select></div>
+  <div class="fg fc"><label>Modules/Slots (N01:LEDS1-IM, N03:OPIC2-IM...)</label><textarea id="f-emods"></textarea></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-enotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addEquip')">Cancel</button><button class="btn pri" onclick="saveEquip()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addPort"><div class="md"><div class="mh"><h3>Add Port Connection — Module Port Level</h3><button class="xb" onclick="closeM('addPort')">✕</button></div><div class="mc">
+<div class="alert info">Each port on a module card individually documented. EPOI1-IM N09 has 12 ports — each needs this record to complete the circuit trace.</div>
+<div class="fgrid">
+  <div class="fg"><label>Equipment Serial</label><input id="f-portequip" placeholder="HE598812" list="eql"><datalist id="eql"></datalist></div>
+  <div class="fg"><label>Slot (N09)</label><input id="f-portslot" placeholder="N09"></div>
+  <div class="fg"><label>Module Type</label><input id="f-portmod" placeholder="EPOI1-IM"></div>
+  <div class="fg"><label>Port Label</label><input id="f-portlbl" placeholder="X12 PORT 12"></div>
+  <div class="fg"><label>Direction</label><select id="f-portdir"><option>TX</option><option>RX</option><option>TX+</option><option>TX-</option><option>RX+</option><option>RX-</option><option>SG</option><option>BIDIR</option></select></div>
+  <div class="fg"><label>Cable Reference</label><input id="f-portcab" placeholder="W551 LAN_X.006/3m"></div>
+  <div class="fg"><label>Far-End Equipment</label><input id="f-portfe" placeholder="SNOM IP Phone Q8AG"></div>
+  <div class="fg"><label>Far-End Port</label><input id="f-portfep" placeholder="NET Port"></div>
+  <div class="fg"><label>Traffic Type</label><select id="f-porttraffic"><option>Ethernet 100BaseT</option><option>PoE 802.3af</option><option>VoIP SIP</option><option>G.703 E1</option><option>STM-1 Optical</option><option>Protection</option><option>SCADA</option><option>Management</option><option>Spare</option></select></div>
+  <div class="fg"><label>Verified</label><select id="f-portver"><option value="no">Not Verified</option><option value="yes">Verified</option></select></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-portnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addPort')">Cancel</button><button class="btn pri" onclick="savePort()">Save Port</button></div></div></div>
+
+<div class="mo" id="modal-addAlarm"><div class="md"><div class="mh"><h3>Add Alarm Wiring Record — FAMO1-IM / Alarm Module</h3><button class="xb" onclick="closeM('addAlarm')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Module Card Reference</label><input id="f-almcard" placeholder="FAMO1-IM -A03.2"></div>
+  <div class="fg"><label>Slot Location</label><input id="f-almslot" placeholder="FAMO1-IM (fan/alarm)"></div>
+  <div class="fg"><label>Input/Output ID</label><input id="f-almid" placeholder="F2-IN-1"></div>
+  <div class="fg"><label>Direction</label><select id="f-almdir"><option>Input</option><option>Output</option></select></div>
+  <div class="fg"><label>Group</label><select id="f-almgrp"><option>F2 (IN 1-4)</option><option>F3 (IN 5-8)</option><option>F4 (IN 9-12)</option><option>F5 (OUT 1-2)</option></select></div>
+  <div class="fg"><label>Source Device</label><input id="f-almsrc" placeholder="BENNING Charger / Door Switch -S1"></div>
+  <div class="fg"><label>Alarm Description</label><input id="f-almdesc" placeholder="Charger 1 Mains Fault"></div>
+  <div class="fg"><label>Normal State</label><select id="f-almns"><option>Normally Open (NO)</option><option>Normally Closed (NC)</option></select></div>
+  <div class="fg"><label>Cable Reference</label><input id="f-almcab" placeholder="V9VKa -W703"></div>
+  <div class="fg"><label>Terminal Block</label><input id="f-almterm" placeholder="-X02 PIN 5"></div>
+  <div class="fg"><label>Status</label><select id="f-almstat"><option value="active">Active / Monitored</option><option value="spare">Spare / Unused</option></select></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addAlarm')">Cancel</button><button class="btn pri" onclick="saveAlarm()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addPower"><div class="md"><div class="mh"><h3>Add Power System Record</h3><button class="xb" onclick="closeM('addPower')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>System Type</label><select id="f-pwtype"><option>48VDC Charger</option><option>110VDC Charger</option><option>48VDC Battery</option><option>110VDC Battery</option><option>110/48VDC Converter</option><option>415VAC Distribution</option><option>Generator</option></select></div>
+  <div class="fg"><label>Make</label><input id="f-pwmake" placeholder="BENNING / SAFT"></div>
+  <div class="fg"><label>Rating</label><input id="f-pwrat" placeholder="48VDC/120A"></div>
+  <div class="fg"><label>Battery Capacity</label><input id="f-pwbat" placeholder="250AH NiCd"></div>
+  <div class="fg"><label>Redundant Charger?</label><select id="f-pwred"><option value="yes">Yes — Redundant</option><option value="no">No — SINGLE CHARGER ⚠</option></select></div>
+  <div class="fg"><label>Last Battery Capacity Test</label><input id="f-pwtest" type="date"></div>
+  <div class="fg"><label>Measured Capacity %</label><input id="f-pwcap" type="number" min="0" max="100" placeholder="85"></div>
+  <div class="fg"><label>Next Test Due</label><input id="f-pwnext" type="date"></div>
+  <div class="fg"><label>AC Input</label><input id="f-pwac" placeholder="400V 50Hz"></div>
+  <div class="fg"><label>Drawing Reference</label><input id="f-pwdrg" placeholder="Sheet 101"></div>
+  <div class="fg"><label>Parent Supply (SPOF chain)</label><input id="f-pwparent" placeholder="None / 110VDC Bus"></div>
+  <div class="fg fc"><label>Distribution Loads (ref | load | rating — one per line)</label><textarea id="f-pwloads" placeholder="QT01 | Telecom Panel | 20A&#10;QT07 | ETL42 DIR:OPUYO LINK 31 | 10A"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addPower')">Cancel</button><button class="btn pri" onclick="savePower()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addProt"><div class="md wide"><div class="mh"><h3>Add Protection Link — End-to-End Topology</h3><button class="xb" onclick="closeM('addProt')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Transmission Line</label><input id="f-pline" placeholder="Agago — Gulu 132kV Line"></div>
+  <div class="fg"><label>Type</label><select id="f-ptype"><option>Distance (21)</option><option>Differential (87L)</option><option>Teleprotection (POTT)</option><option>PLC (ETL)</option></select></div>
+  <div class="fg"><label>Local Station</label><input id="f-ploc" placeholder="Agago 132SS"></div>
+  <div class="fg"><label>Local IED</label><input id="f-plied" placeholder="REL670 / SWT3000"></div>
+  <div class="fg"><label>Local Mux Slot</label><input id="f-plmux" placeholder="FOX615 TEPI1-IM N14"></div>
+  <div class="fg"><label>Local ODF Cores</label><input id="f-plodf" placeholder="Core 5 (TX) / Core 6 (RX)"></div>
+  <div class="fg"><label>Fiber Route</label><input id="f-pfib" placeholder="Agago — Gulu OPGW"></div>
+  <div class="fg"><label>Remote ODF Cores</label><input id="f-prodf" placeholder="Core 5 (RX) / Core 6 (TX)"></div>
+  <div class="fg"><label>Remote Mux Slot</label><input id="f-prmux" placeholder="FOX615 TEPI1-IM N14"></div>
+  <div class="fg"><label>Remote IED</label><input id="f-pried" placeholder="REL670"></div>
+  <div class="fg"><label>Remote Station</label><input id="f-prem" placeholder="Gulu 132SS (est.)"></div>
+  <div class="fg"><label>Cable Ref (local)</label><input id="f-pcab" placeholder="W721 V9UKa/3m"></div>
+  <div class="fg"><label>Verified</label><select id="f-pver"><option value="no">Not Verified</option><option value="yes">End-to-End Verified</option></select></div>
+  <div class="fg"><label>Verification Date</label><input id="f-pvdate" type="date"></div>
+  <div class="fg"><label>Status</label><select id="f-pstat"><option value="active">Active</option><option value="gap">Gap — Undocumented</option><option value="degraded">Degraded</option></select></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-pnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addProt')">Cancel</button><button class="btn pri" onclick="saveProt()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addPLC"><div class="md"><div class="mh"><h3>Add PLC / ETL Link</h3><button class="xb" onclick="closeM('addPLC')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Station</label><input id="f-plcst" placeholder="Opuyo Old SS"></div>
+  <div class="fg"><label>Equipment Model</label><select id="f-plceq"><option>ETL41</option><option>ETL42</option><option>ETL600 (Digital)</option><option>ABB ETL500</option><option>Other</option></select></div>
+  <div class="fg"><label>Channel Number / LINK ID</label><input id="f-plcch" placeholder="LINK 31"></div>
+  <div class="fg"><label>Injection Frequency (Hz)</label><input id="f-plcfreq" type="number" placeholder="156000"></div>
+  <div class="fg"><label>Power Line Carried On</label><input id="f-plcline" placeholder="Opuyo — Lessos 132kV"></div>
+  <div class="fg"><label>Coupling Type</label><select id="f-plccouple"><option>Phase-to-ground</option><option>Phase-to-phase</option><option>Three-phase</option></select></div>
+  <div class="fg"><label>48VDC Supply Breaker</label><input id="f-plcsup" placeholder="QT07 48VDC Panel (10A)"></div>
+  <div class="fg"><label>Remote Station</label><input id="f-plcrem" placeholder="Lessos SS"></div>
+  <div class="fg"><label>Remote Equipment</label><input id="f-plcreq" placeholder="ETL41 LINK 24"></div>
+  <div class="fg"><label>Last Test Date</label><input id="f-plctest" type="date"></div>
+  <div class="fg"><label>Status</label><select id="f-plcstat"><option value="active">Active</option><option value="gap">Gap — Undocumented</option><option value="degraded">Degraded</option></select></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-plcnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addPLC')">Cancel</button><button class="btn pri" onclick="savePLC()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addRoute"><div class="md wide"><div class="mh"><h3>Add Fiber Route + Optical Budget</h3><button class="xb" onclick="closeM('addRoute')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Route Name</label><input id="f-rname" placeholder="Agago — Gulu Trunk"></div>
+  <div class="fg"><label>From Station</label><input id="f-rfrom" placeholder="Agago 132SS"></div>
+  <div class="fg"><label>From Equipment</label><input id="f-rfromEq" placeholder="FOX615 N18 SAMO3 X2"></div>
+  <div class="fg"><label>To Station</label><input id="f-rto" placeholder="Gulu 132SS"></div>
+  <div class="fg"><label>To Equipment</label><input id="f-rtoEq" placeholder="Remote ODF"></div>
+  <div class="fg"><label>Cable Type</label><select id="f-rctype"><option>OPGW</option><option>ADSS</option><option>SMF Direct Buried</option><option>Mixed</option></select></div>
+  <div class="fg"><label>Length (km)</label><input id="f-rlen" type="number" step="0.1" placeholder="120"></div>
+  <div class="fg"><label>Core Count</label><input id="f-rcores" type="number" placeholder="48"></div>
+  <div class="fg"><label>Splice Joint Count</label><input id="f-rjoints" type="number" placeholder="14"></div>
+  <div class="fg"><label>Connector Count (both ends)</label><input id="f-rconns" type="number" placeholder="4"></div>
+  <div class="fg"><label>TX Power (dBm)</label><input id="f-rtx" type="number" step="0.1" placeholder="-3"></div>
+  <div class="fg"><label>RX Sensitivity (dBm)</label><input id="f-rrx" type="number" step="0.1" placeholder="-28"></div>
+  <div class="fg"><label>Traffic</label><select id="f-rtraffic"><option>STM-16</option><option>STM-4</option><option>STM-1</option><option>Protection</option><option>SCADA</option><option>Multiple</option></select></div>
+  <div class="fg"><label>Status</label><select id="f-rstat"><option value="active">Active</option><option value="planned">Planned</option><option value="degraded">Degraded</option><option value="gap">Gap</option></select></div>
+  <div class="fg"><label>From Node ID</label><input id="f-rfnid" placeholder="agago"></div>
+  <div class="fg"><label>To Node ID</label><input id="f-rtnid" placeholder="gulu"></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-rnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addRoute')">Cancel</button><button class="btn pri" onclick="saveRoute()">Save Route</button></div></div></div>
+
+<div class="mo" id="modal-addIP"><div class="md"><div class="mh"><h3>Add IP Address Record</h3><button class="xb" onclick="closeM('addIP')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Device Name / Type</label><input id="f-ipdev" placeholder="FOX615 CESM2-IM N11"></div>
+  <div class="fg"><label>Serial / Equipment ID</label><input id="f-ipser" placeholder="HE598812"></div>
+  <div class="fg"><label>Management IP Address</label><input id="f-ipaddr" placeholder="192.168.10.11"></div>
+  <div class="fg"><label>Subnet Mask</label><input id="f-ipsubnet" placeholder="255.255.255.0"></div>
+  <div class="fg"><label>Default Gateway</label><input id="f-ipgw" placeholder="192.168.10.1"></div>
+  <div class="fg"><label>VLAN</label><input id="f-ipvlan" placeholder="10 (Management)"></div>
+  <div class="fg"><label>SNMP Version</label><select id="f-ipsnmp"><option>v2c</option><option>v3</option><option>v1</option><option>None</option></select></div>
+  <div class="fg"><label>SNMP Community / Auth</label><input id="f-ipcomm" placeholder="public"></div>
+  <div class="fg"><label>NMS Server IP</label><input id="f-ipnms" placeholder="10.0.0.5"></div>
+  <div class="fg"><label>Last Verified (ping)</label><input id="f-ipverify" type="date"></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-ipnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addIP')">Cancel</button><button class="btn pri" onclick="saveIP()">Save</button></div></div></div>
+
+<div class="mo" id="modal-addMaint"><div class="md"><div class="mh"><h3>Add Maintenance Task — ISO 55001 §8.1</h3><button class="xb" onclick="closeM('addMaint')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Task Type</label><select id="f-mttype"><option>Battery Capacity Test (IEC 62485-3)</option><option>OTDR Fiber Test (IEC 61300)</option><option>Protection Functional Test (IEC 61850)</option><option>Alarm System Test</option><option>PLC Coupling Check</option><option>Equipment Visual Inspection</option><option>Firmware Review</option><option>Earth Resistance Test</option><option>Custom</option></select></div>
+  <div class="fg"><label>Asset</label><input id="f-mtasset" placeholder="BENNING 48VDC Charger 1"></div>
+  <div class="fg"><label>Asset Type</label><select id="f-mtassttype"><option>Power System</option><option>Fiber Route</option><option>Equipment</option><option>Protection Link</option><option>PLC Link</option><option>General</option></select></div>
+  <div class="fg"><label>Station</label><input id="f-mtst" placeholder="agago"></div>
+  <div class="fg"><label>Interval (days)</label><input id="f-mtinterval" type="number" placeholder="365"></div>
+  <div class="fg"><label>Last Done</label><input id="f-mtlast" type="date"></div>
+  <div class="fg"><label>Next Due</label><input id="f-mtnext" type="date"></div>
+  <div class="fg"><label>Assigned To</label><input id="f-mtassign" placeholder="Engineer Name"></div>
+  <div class="fg"><label>IEC/ISO Reference</label><input id="f-mtref" placeholder="IEC 62485-3 §10.3"></div>
+  <div class="fg fc"><label>Procedure Notes</label><textarea id="f-mtnotes"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addMaint')">Cancel</button><button class="btn pri" onclick="saveMaint()">Save Task</button></div></div></div>
+
+<div class="mo" id="modal-completeMaint"><div class="md" style="max-width:560px;"><div class="mh"><h3>Complete Maintenance Task</h3><button class="xb" onclick="closeM('completeMaint')">✕</button></div><div class="mc">
+<div id="cmTaskInfo" style="font-size:7px;color:var(--tx2);margin-bottom:9px;padding:6px;background:var(--bg3);border-radius:2px;"></div>
+<input type="hidden" id="f-ctid">
+<div class="fgrid">
+  <div class="fg"><label>Completion Date</label><input id="f-cdate" type="date"></div>
+  <div class="fg"><label>Technician</label><input id="f-ctech" placeholder="Name"></div>
+  <div class="fg"><label>Result</label><select id="f-cresult"><option value="pass">Pass — Within Specification</option><option value="marginal">Marginal — Monitor</option><option value="fail">Fail — Action Required</option></select></div>
+  <div class="fg"><label>Measured Value</label><input id="f-cmeas" placeholder="e.g. 87% capacity / 0.14 dB"></div>
+  <div class="fg"><label>Raise CAR?</label><select id="f-ccar"><option value="no">No</option><option value="yes">Yes — Create CAR</option></select></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-cnotes2"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('completeMaint')">Cancel</button><button class="btn pri" onclick="completeMT()">Mark Complete</button></div></div></div>
+
+<div class="mo" id="modal-addCAR"><div class="md"><div class="mh"><h3>Add Corrective Action Record (CAR) — ISO 9001 §10.2</h3><button class="xb" onclick="closeM('addCAR')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Station</label><input id="f-carst" placeholder="Kampala North"></div>
+  <div class="fg"><label>Item / Gap</label><input id="f-caritem" placeholder="SWT3000 Protection Documentation"></div>
+  <div class="fg"><label>Priority</label><select id="f-carlvl"><option value="critical">Critical</option><option value="warning">High</option><option value="info">Medium</option></select></div>
+  <div class="fg"><label>Assigned To</label><input id="f-carown" placeholder="Engineer Name"></div>
+  <div class="fg"><label>Target Date</label><input id="f-cardue" type="date"></div>
+  <div class="fg"><label>Status</label><select id="f-carstat"><option value="open">Open</option><option value="in_progress">In Progress</option><option value="closed">Closed</option></select></div>
+  <div class="fg fc"><label>Nonconformity Description</label><textarea id="f-cardesc"></textarea></div>
+  <div class="fg fc"><label>Closure Evidence / Corrective Action Taken</label><textarea id="f-carclose"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addCAR')">Cancel</button><button class="btn pri" onclick="saveCAR()">Save CAR</button></div></div></div>
+
+<div class="mo" id="modal-addPabx"><div class="md"><div class="mh"><h3>Add PABX / Voice Record</h3><button class="xb" onclick="closeM('addPabx')">✕</button></div><div class="mc"><div class="fgrid">
+  <div class="fg"><label>Station</label><input id="f-pxst"></div>
+  <div class="fg"><label>System</label><input id="f-pxsys" placeholder="OmniPCX Enterprise"></div>
+  <div class="fg"><label>Module</label><input id="f-pxmod" placeholder="GD4"></div>
+  <div class="fg"><label>Function</label><input id="f-pxfn" placeholder="4-Port VoIP Gateway"></div>
+  <div class="fg"><label>Ethernet Port (GD4→X5 corrected)</label><input id="f-pxeth" placeholder="EPOI1-IM N09 X5"></div>
+  <div class="fg"><label>G.703 Tributary</label><input id="f-pxg703" placeholder="SAMO3-IM N18 CH3 E1"></div>
+  <div class="fg"><label>DDI Range</label><input id="f-pxddi" placeholder="0414-XXX-2800"></div>
+  <div class="fg"><label>Extension Block</label><input id="f-pxext" placeholder="2800-2850"></div>
+  <div class="fg"><label>Trunk Group</label><input id="f-pxtg" placeholder="TG1 (PSTN via ISDN)"></div>
+  <div class="fg"><label>Status</label><select id="f-pxstat"><option value="active">Active</option><option value="gap">Gap</option></select></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('addPabx')">Cancel</button><button class="btn pri" onclick="savePabx()">Save</button></div></div></div>
+
+<div class="mo" id="modal-changeUser"><div class="md" style="max-width:300px;"><div class="mh"><h3>Switch User</h3><button class="xb" onclick="closeM('changeUser')">✕</button></div><div class="mc"><div class="fgrid"><div class="fg fc"><label>Initials / Username</label><input id="f-user" placeholder="HK" maxlength="10"></div></div></div><div class="mf"><button class="btn" onclick="closeM('changeUser')">Cancel</button><button class="btn pri" onclick="setUser()">Set User</button></div></div></div>
+
+<div class="mo" id="modal-otdrHistory"><div class="md" style="max-width:600px;"><div class="mh"><h3 id="otdrModalTitle">OTDR Test History</h3><button class="xb" onclick="closeM('otdrHistory')">✕</button></div><div class="mc">
+<div id="otdrHistBody"></div>
+<div class="sh" style="margin-top:9px;"><h3>Add OTDR Test Result</h3><div class="ln"></div></div>
+<input type="hidden" id="f-otdrjid">
+<div class="fgrid">
+  <div class="fg"><label>Test Date</label><input id="f-otdrdate" type="date"></div>
+  <div class="fg"><label>Technician</label><input id="f-otdrtech"></div>
+  <div class="fg"><label>Attenuation (dB)</label><input id="f-otdratten" type="number" step="0.01"></div>
+  <div class="fg"><label>OTDR Equipment</label><input id="f-otdreq2" placeholder="JDSU T-BERD 8000"></div>
+  <div class="fg fc"><label>Notes</label><textarea id="f-otrdn"></textarea></div>
+</div></div><div class="mf"><button class="btn" onclick="closeM('otdrHistory')">Close</button><button class="btn pri" onclick="addOTDR()">Add Test</button></div></div></div>
+
+<script>
+// ===== DATABASE =====
+const STORE = 'uetcl_v4';
+let DB = {
+  user: 'HK',
+  activeSt: 'agago',
+  stations: {
+    agago: {name:'Agago 132kV Substation',code:'AGAGO-132SS',voltage:'132kV',region:'Northern',gps:'2.4512, 33.1891',engineer:'HK',mx:735,my:115,notes:'FOX615 HE598811/HE598812. E40D cabinet. OmniPCX PABX.'},
+    mukono: {name:'Mukono Substation',code:'MUKONO-SS',voltage:'132kV',region:'Central',gps:'0.3536, 32.7554',engineer:'HK',mx:530,my:385,notes:'BENNING 48VDC dual 120A chargers. TWO distribution boards (sheets 104+105).'},
+    opuyo: {name:'Opuyo Old Substation',code:'OPUYO-OLD-SS',voltage:'66kV',region:'Eastern',gps:'1.4547, 33.1804',engineer:'HK',mx:680,my:240,notes:'UMUX1500. ETL41 LINK24, ETL42 LINK31. QT06=Telephone Bell 2801.'},
+    mbale: {name:'Mbale Mobile Substation',code:'MBALE-MOBILE-SS',voltage:'66kV',region:'Eastern',gps:'1.0833, 34.1833',engineer:'HK',mx:760,my:295,notes:'BENNING 110VDC/80A SINGLE charger. SPOF: charger→battery→QC8→110/48VDC converter→48VDC telecom.'},
+    lugogo: {name:'Lugogo NCC',code:'LUGOGO-NCC',voltage:'NCC',region:'Central',gps:'0.3346, 32.6174',engineer:'HK',mx:490,my:400,notes:'CRITICAL: MDF/IDF/KRONE completely absent. Heart of national network. P1 priority.'},
+    karuma: {name:'Karuma 400kV Substation',code:'KARUMA-400SS',voltage:'400kV',region:'Northern',gps:'2.2225, 32.2678',engineer:'HK',mx:430,my:165,notes:'ETL600 PLCs (Kawanda/Kole/Olwiyo): completely undocumented. Critical gap.'},
+    tororo: {name:'Tororo 132kV Substation',code:'TORORO-132SS',voltage:'132kV',region:'Eastern',gps:'0.6905, 34.1795',engineer:'HK',mx:790,my:390,notes:'Total absence of documentation. Critical gap.'}
+  },
+  nodes: {
+    agago:{x:735,y:115,color:'#00c8ff',r:9,label:'Agago 132kV'},
+    mukono:{x:530,y:385,color:'#00c8ff',r:8,label:'Mukono SS'},
+    opuyo:{x:680,y:240,color:'#00c8ff',r:7,label:'Opuyo Old'},
+    mbale:{x:760,y:295,color:'#ff8c42',r:7,label:'Mbale Mobile'},
+    lugogo:{x:490,y:400,color:'#ffd700',r:10,label:'Lugogo NCC'},
+    karuma:{x:430,y:165,color:'#ff3333',r:9,label:'Karuma 400kV'},
+    tororo:{x:790,y:390,color:'#ff3333',r:7,label:'Tororo 132kV'},
+    gulu:{x:540,y:100,color:'#3e5878',r:6,label:'Gulu 132kV'},
+    kole:{x:580,y:185,color:'#3e5878',r:5,label:'Kole'},
+    kawanda:{x:470,y:435,color:'#3e5878',r:6,label:'Kawanda'},
+    masaka:{x:375,y:470,color:'#3e5878',r:6,label:'Masaka'},
+    fort_portal:{x:230,y:295,color:'#3e5878',r:6,label:'Fort Portal'},
+    mutundwe:{x:460,y:415,color:'#3e5878',r:5,label:'Mutundwe'},
+    olwiyo:{x:500,y:150,color:'#3e5878',r:5,label:'Olwiyo'},
+    lira:{x:605,y:160,color:'#3e5878',r:5,label:'Lira'},
+    mbarara:{x:295,y:480,color:'#3e5878',r:5,label:'Mbarara'}
+  },
+  connections: [
+    {from:'karuma',to:'gulu',color:'#00c8ff',dash:false,label:'OPGW'},
+    {from:'karuma',to:'olwiyo',color:'#888',dash:true,label:'GAP'},
+    {from:'karuma',to:'kole',color:'#888',dash:true,label:'GAP'},
+    {from:'agago',to:'gulu',color:'#00c8ff',dash:false,label:'OPGW'},
+    {from:'agago',to:'lira',color:'#888',dash:true,label:'GAP'},
+    {from:'opuyo',to:'lira',color:'#00c8ff',dash:false,label:'OPGW'},
+    {from:'opuyo',to:'mbale',color:'#00c8ff',dash:false,label:'OPGW'},
+    {from:'opuyo',to:'tororo',color:'#888',dash:true,label:'GAP'},
+    {from:'lugogo',to:'mukono',color:'#9b5cff',dash:false,label:'ADSS'},
+    {from:'lugogo',to:'kawanda',color:'#9b5cff',dash:false,label:'ADSS'},
+    {from:'lugogo',to:'mutundwe',color:'#9b5cff',dash:false,label:'ADSS'},
+    {from:'lugogo',to:'masaka',color:'#888',dash:true,label:'GAP'},
+    {from:'karuma',to:'lugogo',color:'#00c8ff',dash:false,label:'OPGW'},
+    {from:'mukono',to:'tororo',color:'#888',dash:true,label:'GAP'},
+    {from:'kawanda',to:'fort_portal',color:'#888',dash:true,label:'GAP'},
+    {from:'masaka',to:'mbarara',color:'#888',dash:true,label:'GAP'}
+  ],
+  krone: {
+    agago: [
+      {blockId:'KB-FOX-01',panel:'FOX615 Rear MDF',type:'LSA-PLUS (10 pair)',drg:'Sheet 02 MDF Documentation',
+       pairs:[
+        {num:1,ca:'White/Blue',cb:'Blue/White',from:'+Y01.U.03-X1:1',to:'+Y01.U.03/100.D1',traffic:'Protection (TEPI1)',signal:'G.703 120Ω',verified:'no'},
+        {num:2,ca:'White/Orange',cb:'Orange/White',from:'+Y01.U.03-X1:2',to:'+Y01.U.03/100.D2',traffic:'E1 (2Mbps)',signal:'G.703 120Ω',verified:'no'},
+        {num:3,ca:'White/Green',cb:'Green/White',from:'+Y01.U.03-X1:3',to:'+Y01.U.03/100.D3',traffic:'SCADA TX',signal:'RS-232',verified:'no'},
+        {num:4,ca:'White/Brown',cb:'Brown/White',from:'+Y01.U.03-X1:4',to:'+Y01.U.03/100.D4',traffic:'SCADA RX',signal:'RS-232',verified:'no'},
+        {num:5,ca:'White/Grey',cb:'Grey/White',from:'+Y01.U.03-X1:5',to:'+Y01.U.03/100.D5',traffic:'SCADA SG',signal:'RS-232',verified:'no'},
+        {num:6,ca:'Red/Blue',cb:'Blue',from:'',to:'',traffic:'Spare',signal:'',verified:'no'},
+        {num:7,ca:'Red/Orange',cb:'Orange',from:'',to:'',traffic:'Spare',signal:'',verified:'no'},
+        {num:8,ca:'Red/Green',cb:'Green',from:'',to:'',traffic:'Spare',signal:'',verified:'no'},
+        {num:9,ca:'Red/Brown',cb:'Brown',from:'',to:'',traffic:'Spare',signal:'',verified:'no'},
+        {num:10,ca:'Red/Grey',cb:'Grey',from:'',to:'',traffic:'Spare',signal:'',verified:'no'}
+       ]
+      }
+    ],
+    mukono:[],lugogo:[],opuyo:[],mbale:[],karuma:[],tororo:[]
+  },
+  patchPanels: {
+    agago: [
+      {panelId:'PP-SCADA-AG',type:'E1 RJ45 120Ω',numPorts:8,location:'FOX615 Rack +Y01.U.03',drg:'Sheet 18',
+       ports:[
+        {num:1,incomer:'ODF-01 Core 9 (W902)',jumper:'SCADA FEP Server Port 1',traffic:'SCADA Data',tx:'Core 9a → SCADA Server TX',rx:'Core 9b → SCADA Server RX',sg:'Core 9c / Earth bar -X01',status:'scada'},
+        {num:2,incomer:'ODF-01 Core 10 (W902)',jumper:'SCADA FEP Server Port 2',traffic:'SCADA Data',tx:'Core 10a → SCADA TX',rx:'Core 10b → SCADA RX',sg:'Earth bar -X01',status:'scada'},
+        {num:3,incomer:'',jumper:'',traffic:'Spare',tx:'',rx:'',sg:'',status:'spare'},
+        {num:4,incomer:'',jumper:'',traffic:'Spare',tx:'',rx:'',sg:'',status:'spare'}
+       ]
+      }
+    ],
+    mukono:[],lugogo:[],opuyo:[],mbale:[],karuma:[],tororo:[]
+  },
+  equipment: {
+    agago: [
+      {type:'FOX615 Multiplexer',serial:'HE598811',loc:'+Y01.U.03',make:'ABB',year:'2024',drg:'Sheet 04',deps:'48VDC Bus / DUPF1-IM',spof:'no',
+       mods:'N01:LEDS1-IM,N02:CESM2-IM,N03:OPIC2-IM,N04:SAMO3-IM,N05:SAMO3-IM,N07:EPSI1-IM,N08:CESM2-IM,N09:EPOI1-IM,N10:CESM2-IM,N11:CESM2-IM,N12:CESM2-IM,N13:CESM2-IM,N14:TEPI1-IM,N15:TEPI1-IM,N16:TEPI1-IM,N17:TEPI1-IM,N18:SAMO3-IM',notes:'HE598811 = unit 1',
+       ports:[
+        {portId:'p1',slot:'N09',mod:'EPOI1-IM',label:'X1 PORT 1',dir:'BIDIR',cable:'W551 LAN_X.001/3m',farEnd:'CESM2-IM N08',farEndPort:'ETH1',traffic:'Ethernet 100BaseT',verified:'no',notes:'PoE port'},
+        {portId:'p2',slot:'N09',mod:'EPOI1-IM',label:'X12 PORT 12',dir:'BIDIR',cable:'W562 LAN_X.012/3m',farEnd:'SNOM IP Phone Q8AG',farEndPort:'NET Port',traffic:'VoIP SIP',verified:'no',notes:''},
+        {portId:'p3',slot:'N09',mod:'EPOI1-IM',label:'X5 PORT 5',dir:'BIDIR',cable:'W556 ETH_OmniPCX/3m',farEnd:'OmniPCX GD4',farEndPort:'LAN',traffic:'VoIP SIP',verified:'no',notes:'CORRECTED: GD4→X5 not X1'},
+        {portId:'p4',slot:'N08',mod:'CESM2-IM',label:'X1 PORT 1',dir:'BIDIR',cable:'W521',farEnd:'NMS Workstation',farEndPort:'ETH1',traffic:'Management',verified:'no',notes:''},
+        {portId:'p5',slot:'N18',mod:'SAMO3-IM',label:'X2 PORT 2',dir:'BIDIR',cable:'W901 V9KZ/5m',farEnd:'ODF-01 Panel',farEndPort:'Core 1 LC/APC',traffic:'STM-1',verified:'no',notes:'U-16.2'}
+       ]
+      },
+      {type:'FOX615 Multiplexer',serial:'HE598812',loc:'+Y01.U.03',make:'ABB',year:'2024',drg:'Sheet 04',deps:'48VDC Bus',spof:'no',
+       mods:'N01:LEDS1-IM,N03:OPIC2-IM,N04:SAMO3-IM,N14:TEPI1-IM,N15:TEPI1-IM,N16:TEPI1-IM,N17:TEPI1-IM,N18:SAMO3-IM',notes:'HE598812 = unit 2 (dual rack)',
+       ports:[]
+      },
+      {type:'OmniPCX PABX',serial:'AG-PABX-01',loc:'Telecom Room',make:'Alcatel-Lucent',year:'2024',drg:'Sheet 37',deps:'48VDC Bus',spof:'no',
+       mods:'GD4:4-port VoIP (→EPOI1 N09 X5),AP8:8-port analog,CS3:Call Server,PRA-T2:ISDN PRI T2 (→N09 X1-X2)',notes:'CORRECTED Sheet 37: GD4→EPOI1 N09 X5. AP8→X5-X8. PRA-T2→X1-X2.',
+       ports:[]
+      },
+      {type:'SNOM IP Phone',serial:'Q8AG',loc:'Control Room',make:'Snom',year:'2024',drg:'Sheet 37',deps:'PoE from EPOI1-IM N09',spof:'no',mods:'',notes:'Ext 2800',ports:[]}
+    ],
+    mukono:[
+      {type:'48VDC Charger',serial:'MK-CHG48-01',loc:'Relay Room',make:'BENNING',year:'2020',drg:'Sheet 101',deps:'415VAC Bus',spof:'no',mods:'',notes:'Charger A — dual redundant system',ports:[]},
+      {type:'48VDC Charger',serial:'MK-CHG48-02',loc:'Relay Room',make:'BENNING',year:'2020',drg:'Sheet 101',deps:'415VAC Bus',spof:'no',mods:'',notes:'Charger B — dual redundant system',ports:[]}
+    ],
+    opuyo:[
+      {type:'UMUX 1500',serial:'OP-UMUX-01',loc:'Telecom Room',make:'ABB',year:'2019',drg:'Sheet 06',deps:'48VDC Bus',spof:'no',mods:'',notes:'UMUX1500 main multiplexer',ports:[]},
+      {type:'ETL41 PLC',serial:'OP-ETL41-01',loc:'Control Room',make:'ABB',year:'2018',drg:'Sheet 08',deps:'48VDC Bus QT06',spof:'no',mods:'',notes:'LINK 24 — Opuyo to Lessos direction',ports:[]},
+      {type:'ETL42 PLC',serial:'OP-ETL42-01',loc:'Control Room',make:'ABB',year:'2018',drg:'Sheet 08',deps:'48VDC Bus QT07 (LINK 31)',spof:'no',mods:'',notes:'LINK 31 — QT07 load: ETL42 DIR:OPUYO LINK 31',ports:[]}
+    ],
+    mbale:[
+      {type:'110VDC Charger',serial:'MB-CHG110-01',loc:'Battery Room',make:'BENNING',year:'2021',drg:'Sheet 101',deps:'415VAC Bus',spof:'yes',mods:'',notes:'SINGLE charger — no redundancy. SPOF. 80A/110VDC.',ports:[]}
+    ],
+    lugogo:[],karuma:[],tororo:[]
+  },
+  alarms: {
+    agago: [
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F2-IN-1',dir:'Input',grp:'F2 (IN 1-4)',src:'BENNING Charger 1 Mains Fault Relay',desc:'Charger 1 AC Mains Fail',normalState:'Normally Closed (NC)',cable:'V9VKa -W703',terminal:'-X02 PIN 1',status:'active'},
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F2-IN-2',dir:'Input',grp:'F2 (IN 1-4)',src:'BENNING Charger 2 Mains Fault Relay',desc:'Charger 2 AC Mains Fail',normalState:'Normally Closed (NC)',cable:'V9VKa -W703',terminal:'-X02 PIN 2',status:'active'},
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F2-IN-3',dir:'Input',grp:'F2 (IN 1-4)',src:'Door Switch -S1',desc:'Telecom Room Door Open',normalState:'Normally Open (NO)',cable:'V9VKa -W704',terminal:'-X02 PIN 3',status:'active'},
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F2-IN-4',dir:'Input',grp:'F2 (IN 1-4)',src:'',desc:'SPARE',normalState:'Normally Open (NO)',cable:'',terminal:'',status:'spare'},
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F3-IN-5',dir:'Input',grp:'F3 (IN 5-8)',src:'Temperature Sensor TS1',desc:'High Temperature Alarm',normalState:'Normally Open (NO)',cable:'V9VKa -W705',terminal:'-X03 PIN 1',status:'active'},
+      {cardRef:'FAMO1-IM -A03.2',slot:'FAMO1-IM',inputId:'F2-OUT-SAA',dir:'Output',grp:'F5 (OUT 1-2)',src:'Station Audible Alarm Horn',desc:'Station Common Alarm (SAA)',normalState:'Normally Open (NO)',cable:'V9VKa -W706',terminal:'-X04 PIN 1',status:'active'}
+    ],
+    mukono:[],opuyo:[],mbale:[],lugogo:[],karuma:[],tororo:[]
+  },
+  odf: {
+    agago: [
+      {core:1,cable:'W901 V9KZ',color:'WH/BU',from:'FOX615-HE598811 N18 SAMO3-IM',fport:'X2 PORT2 U-16.2',to:'ODF DIR: Gulu 132SS',tport:'Core 1 LC/APC',traffic:'STM-1',txrx:'TX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'used',notes:''},
+      {core:2,cable:'W901 V9KZ',color:'WH/OR',from:'FOX615-HE598811 N18 SAMO3-IM',fport:'X2 PORT2 U-16.2',to:'ODF DIR: Gulu 132SS',tport:'Core 2 LC/APC',traffic:'STM-1',txrx:'RX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'used',notes:''},
+      {core:3,cable:'W901 V9KZ',color:'WH/GR',from:'FOX615-HE598811 N14 TEPI1-IM',fport:'X2 PROT CH1 TX',to:'ODF DIR: Gulu 132SS',tport:'Core 3 LC/APC',traffic:'Protection (TEPI1)',txrx:'TX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'protection',notes:'REL670 protection channel DIR: XXXX'},
+      {core:4,cable:'W901 V9KZ',color:'WH/BR',from:'FOX615-HE598811 N14 TEPI1-IM',fport:'X2 PROT CH1 RX',to:'ODF DIR: Gulu 132SS',tport:'Core 4 LC/APC',traffic:'Protection (TEPI1)',txrx:'RX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'protection',notes:'REL670 protection channel'},
+      {core:5,cable:'W901 V9KZ',color:'WH/GY',from:'FOX615-HE598811 N15 TEPI1-IM',fport:'X2 PROT CH2',to:'ODF DIR: XXXX',tport:'Core 5',traffic:'Protection (TEPI1)',txrx:'TX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'protection',notes:'DIR: XXXX placeholder — confirm remote station'},
+      {core:6,cable:'W901 V9KZ',color:'RD/BU',from:'FOX615-HE598811 N15 TEPI1-IM',fport:'X2 PROT CH2',to:'ODF DIR: XXXX',tport:'Core 6',traffic:'Protection (TEPI1)',txrx:'RX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'protection',notes:'DIR: XXXX placeholder'},
+      {core:7,cable:'W901 V9KZ',color:'RD/OR',from:'FOX615-HE598811 N03 OPIC2-IM',fport:'X1 OPTICAL IN',to:'ODF DIR: Lira SS',tport:'Core 7',traffic:'Optical Protection',txrx:'RX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'used',notes:'OPIC2 optical path protection'},
+      {core:8,cable:'W901 V9KZ',color:'RD/GR',from:'FOX615-HE598811 N03 OPIC2-IM',fport:'X1 OPTICAL OUT',to:'ODF DIR: Lira SS',tport:'Core 8',traffic:'Optical Protection',txrx:'TX',sg:'N/A (optical)',std:'G.652D (SMF)',conn:'LC/APC',status:'used',notes:''},
+      {core:9,cable:'W902 V9KZ',color:'RD/BR',from:'FOX615-HE598811 N07 EPSI1-IM',fport:'X1 DATA1',to:'SCADA FEP Panel PP-SCADA-AG Port 1',tport:'RJ45 INCOMER',traffic:'SCADA/Data',txrx:'TX',sg:'PP-SCADA-AG Pin SG',std:'G.652D (SMF)',conn:'LC/APC',status:'scada',notes:'TX side SCADA'},
+      {core:10,cable:'W902 V9KZ',color:'RD/GY',from:'FOX615-HE598811 N07 EPSI1-IM',fport:'X1 DATA1',to:'SCADA FEP Panel PP-SCADA-AG Port 1',tport:'RJ45 INCOMER',traffic:'SCADA/Data',txrx:'RX',sg:'PP-SCADA-AG Pin SG',std:'G.652D (SMF)',conn:'LC/APC',status:'scada',notes:'RX side SCADA'},
+      {core:11,cable:'W901 V9KZ',color:'BK/BU',from:'SPARE',fport:'',to:'',tport:'',traffic:'Spare',txrx:'',sg:'',std:'G.652D (SMF)',conn:'LC/APC',status:'spare',notes:''},
+      {core:12,cable:'W901 V9KZ',color:'BK/OR',from:'SPARE',fport:'',to:'',tport:'',traffic:'Spare',txrx:'',sg:'',std:'G.652D (SMF)',conn:'LC/APC',status:'spare',notes:''}
+    ],
+    mukono:[],opuyo:[],mbale:[],lugogo:[],karuma:[],tororo:[]
+  },
+  cables: {
+    agago: [
+      {ref:'W901',type:'V9KZ (Fiber Jumper)',from:'FOX615-HE598811 N18 SAMO3-IM X2',to:'ODF-01 Panel',len:'5m',cores:2,drg:'Sheet 30',notes:'LC/APC both ends'},
+      {ref:'W902',type:'V9KZ (Fiber Jumper)',from:'FOX615-HE598811 N07 EPSI1-IM X1',to:'PP-SCADA-AG',len:'3m',cores:2,drg:'Sheet 31',notes:'SCADA patch'},
+      {ref:'W551',type:'V9KG (LAN CAT6)',from:'EPOI1-IM N09 X1',to:'CESM2-IM N08 ETH1',len:'3m',cores:8,drg:'Sheet 19',notes:''},
+      {ref:'W562',type:'V9KG (LAN CAT6)',from:'EPOI1-IM N09 X12',to:'SNOM IP Phone Q8AG',len:'3m',cores:8,drg:'Sheet 20',notes:'PoE'},
+      {ref:'W703',type:'V9VKa (Alarm Cable)',from:'FAMO1-IM -A03.2 F2',to:'BENNING Charger Relay Terminals',len:'8m',cores:4,drg:'Sheet 25',notes:'Alarm input wiring'}
+    ],
+    mukono:[],opuyo:[],mbale:[],lugogo:[],karuma:[],tororo:[]
+  },
+  splices: [
+    {id:'SJ-AG-001',route:'Agago — Gulu 132kV OPGW',gps:'2.5120, 33.0480',chain:8.5,tower:'T-017',enc:'Inline (aerial)',ctype:'OPGW',cores:48,spliced:48,method:'Fusion splice',date:'2023-06-14',tech:'UETCL Telecom Team',otdrDate:'2023-06-20',atten:0.12,otdrEq:'JDSU T-BERD 8000',mx:660,my:100,status:'active',notes:'All 48 cores spliced. Core 1-24: Agago-Gulu STM-16. Core 25-48: Spare.',history:[{date:'2023-06-20',tech:'HK',atten:0.12,equipment:'JDSU T-BERD 8000',notes:'First test post installation'}]},
+    {id:'SJ-AG-002',route:'Agago — Gulu 132kV OPGW',gps:'2.5640, 33.0120',chain:19.2,tower:'T-038',enc:'Inline (aerial)',ctype:'OPGW',cores:48,spliced:48,method:'Fusion splice',date:'2023-06-15',tech:'UETCL Telecom Team',otdrDate:'2023-09-10',atten:0.14,otdrEq:'JDSU T-BERD 8000',mx:640,my:88,status:'active',notes:'',history:[{date:'2023-06-20',tech:'HK',atten:0.11,equipment:'JDSU T-BERD 8000',notes:'Post install'},{date:'2023-09-10',tech:'SR',atten:0.14,equipment:'JDSU T-BERD 8000',notes:'Annual OTDR — slight increase, monitor'}]},
+    {id:'SJ-OP-001',route:'Opuyo — Lira OPGW',gps:'1.5880, 33.2200',chain:15.0,tower:'T-030',enc:'Inline (aerial)',ctype:'OPGW',cores:24,spliced:24,method:'Fusion splice',date:'2022-03-20',tech:'Telecom Contractor',otdrDate:'2022-04-01',atten:0.09,otdrEq:'Viavi T-BERD',mx:700,my:205,status:'active',notes:'',history:[{date:'2022-04-01',tech:'HK',atten:0.09,equipment:'Viavi T-BERD',notes:'Acceptance test'}]},
+    {id:'SJ-MB-001',route:'Opuyo — Mbale OPGW',gps:'1.2400, 33.6800',chain:42.0,tower:'T-084',enc:'Inline (aerial)',ctype:'OPGW',cores:24,spliced:24,method:'Fusion splice',date:'2022-05-11',tech:'Telecom Contractor',otdrDate:'',atten:null,otdrEq:'',mx:730,y:270,status:'unverified',notes:'OTDR not yet performed. Due.',history:[]}
+  ],
+  power: {
+    agago: [
+      {type:'48VDC Charger',make:'BENNING',rating:'48VDC/120A',bat:'250AH NiCd',red:'yes',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC 3ph 50Hz',drg:'Sheet 101',parent:'',
+       loads:'QT01 | FOX615 HE598811 | 30A\nQT02 | FOX615 HE598812 | 30A\nQT03 | PABX OmniPCX | 5A\nQT04 | SNOM IP Phones | 3A\nQT05 | Alarm Panel | 2A',notes:'Dual 120A chargers A and B in parallel'}
+    ],
+    mukono: [
+      {type:'48VDC Charger',make:'BENNING',rating:'48VDC/120A',bat:'250AH NiCd',red:'yes',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC',drg:'Sheet 101',parent:'',
+       loads:'QT01 | Telecom Panel 1 | 20A\nQT02 | Telecom Panel 2 | 20A',notes:'Charger A. Dual charger system (A+B).'},
+      {type:'110VDC Charger',make:'BENNING',rating:'110VDC/4×30A',bat:'200AH NiCd',red:'yes',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC',drg:'Sheet 104',parent:'',
+       loads:'QT11 | Protection Panel 1 | 15A\nQT12 | Protection Panel 2 | 15A\nQT13 | SCADA RTU | 5A',notes:'Quad-rectifier 110VDC. TWO distribution boards: Panel 1 (Sheet 104) and Panel 2 (Sheet 105) — different loads.'}
+    ],
+    opuyo: [
+      {type:'48VDC Charger',make:'SAFT+BENNING',rating:'48VDC/60A',bat:'100AH NiCd',red:'no',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC',drg:'Sheet 101',parent:'',
+       loads:'QT01 | UMUX1500 | 15A\nQT02 | DCX600 Exchange | 8A\nQT06 | Telephone Bell Ext 2801 | 3A\nQT07 | ETL42 DIR:OPUYO LINK 31 | 10A',notes:'SAFT 100A + BENNING 30A. QT06=Telephone Bell Ext 2801 (CORRECTED). QT07=ETL42 LINK 31 (CORRECTED).'},
+      {type:'110VDC Charger',make:'EverExceed+BENNING',rating:'110VDC/130A',bat:'150AH NiCd',red:'yes',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC',drg:'Sheet 103',parent:'',
+       loads:'QT11 | Protection Relays | 20A\nQT12 | ETL41 LINK 24 | 10A',notes:'EverExceed 100A + BENNING 30A dual system.'}
+    ],
+    mbale: [
+      {type:'110VDC Charger',make:'BENNING',rating:'110VDC/80A',bat:'245AH NiCd',red:'no',mode:'Float',lastTest:'',cap:null,nextTest:'',ac:'415VAC',drg:'Sheet 101',parent:'',
+       loads:'QT01 | Protection Panels | 30A\nQT08 | QC8 Breaker → 110/48VDC Converter | 6A',notes:'SINGLE charger — no redundancy. SPOF P1.'},
+      {type:'110/48VDC Converter',make:'Unknown',rating:'110VDC IN / 48VDC 30A OUT',bat:'N/A',red:'no',mode:'',lastTest:'',cap:null,nextTest:'',ac:'110VDC Bus',drg:'Sheet 103',parent:'BENNING 110VDC Charger → QC8 breaker',
+       loads:'QT-48-01 | UMUX Telecom Equipment | 15A\nQT-48-02 | RTU / SCADA | 5A',notes:'SPOF CHAIN: BENNING 110VDC → 245AH Battery → 110VDC bus → QC8 6A breaker → THIS converter → 48VDC telecom bus. 4-deep single chain. IEC 62485-3 annual capacity test required.'}
+    ],
+    lugogo:[],karuma:[],tororo:[]
+  },
+  protection: [
+    {line:'Agago — Gulu 132kV Line',type:'Teleprotection (POTT)',loc:'Agago 132SS',lied:'REL670 IED',lmux:'FOX615 TEPI1-IM N14',lodf:'Core 3 (TX) / Core 4 (RX)',fib:'Agago — Gulu OPGW',rodf:'Core 3 (RX) / Core 4 (TX)',rmux:'FOX615 TEPI1-IM N14',ried:'REL670 IED',rem:'Gulu 132SS (DIR: XXXX)',cab:'W721 V9UKa/3m',ver:'no',vdate:'',stat:'active',notes:'DIR: XXXX placeholder in TEPI1-IM N14 — confirm remote station identity'},
+    {line:'Agago — Lira 132kV Line',type:'Teleprotection (POTT)',loc:'Agago 132SS',lied:'REL670 IED',lmux:'FOX615 TEPI1-IM N15',lodf:'Core 5 / Core 6',fib:'Agago — Lira OPGW',rodf:'',rmux:'',ried:'',rem:'Lira SS (DIR: XXXX)',cab:'',ver:'no',vdate:'',stat:'active',notes:'DIR: XXXX placeholder N15'},
+    {line:'Agago — XXXX 132kV Line',type:'Teleprotection (POTT)',loc:'Agago 132SS',lied:'REL670',lmux:'FOX615 TEPI1-IM N16',lodf:'',fib:'',rodf:'',rmux:'',ried:'',rem:'DIR: XXXX — unconfirmed',cab:'',ver:'no',vdate:'',stat:'gap',notes:'N16: direction completely unconfirmed'},
+    {line:'Agago — XXXX 132kV Line B',type:'Teleprotection (POTT)',loc:'Agago 132SS',lied:'REL670',lmux:'FOX615 TEPI1-IM N17',lodf:'',fib:'',rodf:'',rmux:'',ried:'',rem:'DIR: XXXX — unconfirmed',cab:'',ver:'no',vdate:'',stat:'gap',notes:'N17: direction completely unconfirmed'},
+    {line:'Kampala North — SWT3000',type:'Distance (21)',loc:'Kampala North',lied:'SWT3000',lmux:'Unknown',lodf:'',fib:'',rodf:'',rmux:'',ried:'TTC110',rem:'Unknown',cab:'',ver:'no',vdate:'',stat:'gap',notes:'Consultant: SWT3000+TTC110 dangerous gap at Kampala North. CAR open.'},
+    {line:'Opuyo — Lessos PLC',type:'PLC (ETL)',loc:'Opuyo Old SS',lied:'ETL41/42',lmux:'ETL41 LINK24 / ETL42 LINK31',lodf:'N/A (PLC)',fib:'N/A — power line carrier',rodf:'',rmux:'',ried:'',rem:'Lessos SS',cab:'',ver:'no',vdate:'',stat:'active',notes:'Power line carrier on Opuyo-Lessos 132kV line. LINK24=ETL41, LINK31=ETL42.'}
+  ],
+  plc: [
+    {id:'PLC-OP-01',station:'Opuyo Old SS',equipment:'ETL41',channel:'LINK 24',freq:'72000',powerLine:'Opuyo — Lessos 132kV',coupling:'Phase-to-ground',cap:'CC-01',supply:'QT06 48VDC Panel (10A)',remStation:'Lessos SS',remEquip:'ETL41 LINK 24 (remote)',lastTest:'',status:'active',notes:'QT06 = Telephone Bell Ext 2801 ALSO shares circuit — verify separation'},
+    {id:'PLC-OP-02',station:'Opuyo Old SS',equipment:'ETL42',channel:'LINK 31',freq:'156000',powerLine:'Opuyo — Lessos 132kV',coupling:'Phase-to-ground',cap:'CC-02',supply:'QT07 48VDC Panel (10A)',remStation:'Lessos SS',remEquip:'ETL42 LINK 31 (remote)',lastTest:'',status:'active',notes:'QT07 label: ETL42 DIR:OPUYO LINK 31. CORRECTED in tracker.'},
+    {id:'PLC-KA-01',station:'Karuma 400kV',equipment:'ETL600 (Digital)',channel:'GAP',freq:'',powerLine:'Karuma — Kawanda 400kV',coupling:'',cap:'',supply:'',remStation:'Kawanda 400kV',remEquip:'',lastTest:'',status:'gap',notes:'Completely undocumented. Consultant letter: critical gap.'},
+    {id:'PLC-KA-02',station:'Karuma 400kV',equipment:'ETL600 (Digital)',channel:'GAP',freq:'',powerLine:'Karuma — Kole 132kV',coupling:'',cap:'',supply:'',remStation:'Kole',remEquip:'',lastTest:'',status:'gap',notes:'Completely undocumented.'},
+    {id:'PLC-KA-03',station:'Karuma 400kV',equipment:'ETL600 (Digital)',channel:'GAP',freq:'',powerLine:'Karuma — Olwiyo 132kV',coupling:'',cap:'',supply:'',remStation:'Olwiyo',remEquip:'',lastTest:'',status:'gap',notes:'Completely undocumented.'}
+  ],
+  fiber: [
+    {id:'FR-01',name:'Agago — Gulu 132kV Trunk',from:'Agago 132SS',fromEq:'FOX615-HE598811 N18 SAMO3 X2',to:'Gulu 132SS',toEq:'Remote ODF',ctype:'OPGW',len:85,cores:48,joints:10,conns:4,tx:-3,rx:-28,traffic:'STM-16',status:'active',color:'#00c8ff',fnid:'agago',tnid:'gulu',notes:'Main 85km OPGW trunk',
+     path:['Agago 132SS','Agago Switchyard Tower T-001','Tower T-017 (SJ-AG-001)','Tower T-038 (SJ-AG-002)','Gulu 132SS']},
+    {id:'FR-02',name:'Opuyo — Lira OPGW',from:'Opuyo Old SS',fromEq:'UMUX1500 ODF Port 1',to:'Lira SS',toEq:'Remote ODF',ctype:'OPGW',len:52,cores:24,joints:6,conns:4,tx:-3,rx:-26,traffic:'STM-1',status:'active',color:'#00c8ff',fnid:'opuyo',tnid:'lira',notes:'',
+     path:['Opuyo Old SS','Tower T-030 (SJ-OP-001)','Lira SS']},
+    {id:'FR-03',name:'Opuyo — Mbale OPGW',from:'Opuyo Old SS',fromEq:'UMUX1500 ODF Port 2',to:'Mbale Mobile SS',toEq:'Remote ODF',ctype:'OPGW',len:96,cores:24,joints:11,conns:4,tx:-3,rx:-26,traffic:'STM-1',status:'active',color:'#00c8ff',fnid:'opuyo',tnid:'mbale',notes:'SJ-MB-001 OTDR not done.',
+     path:['Opuyo Old SS','Tower T-084 (SJ-MB-001)','Mbale Mobile SS']},
+    {id:'FR-04',name:'Karuma — Lugogo 400kV Backbone',from:'Karuma 400kV',fromEq:'Unknown',to:'Lugogo NCC',toEq:'MDF (undocumented)',ctype:'OPGW',len:220,cores:48,joints:24,conns:4,tx:-3,rx:-30,traffic:'STM-16',status:'active',color:'#00c8ff',fnid:'karuma',tnid:'lugogo',notes:'Backbone route. Lugogo NCC MDF completely undocumented.',
+     path:['Karuma 400kV','Multiple intermediate splice joints','Lugogo NCC']},
+    {id:'FR-05',name:'Lugogo — Mukono ADSS',from:'Lugogo NCC',fromEq:'MDF (undocumented)',to:'Mukono SS',toEq:'Remote ODF',ctype:'ADSS',len:24,cores:24,joints:3,conns:4,tx:-3,rx:-24,traffic:'Multiple',status:'active',color:'#9b5cff',fnid:'lugogo',tnid:'mukono',notes:'',
+     path:['Lugogo NCC','Mukono SS']}
+  ],
+  pabx: {
+    agago: [
+      {station:'agago',sys:'OmniPCX Enterprise',mod:'CS3',fn:'Call Server / Controller',eth:'CESM2-IM N13 Management VLAN',g703:'N/A',ddi:'0414-XXX-2800',ext:'2800-2899',tg:'TG1 (PSTN via ISDN PRA-T2)',stat:'active'},
+      {station:'agago',sys:'OmniPCX Enterprise',mod:'GD4',fn:'4-Port VoIP Gateway',eth:'EPOI1-IM N09 X5 (CORRECTED)',g703:'N/A',ddi:'2800-2803',ext:'2800-2803',tg:'',stat:'active'},
+      {station:'agago',sys:'OmniPCX Enterprise',mod:'AP8',fn:'8-Port Analog Extension',eth:'EPOI1-IM N09 X5-X8',g703:'N/A',ddi:'',ext:'2810-2817',tg:'',stat:'active'},
+      {station:'agago',sys:'OmniPCX Enterprise',mod:'PRA-T2',fn:'ISDN Primary Rate T2 Interface',eth:'EPOI1-IM N09 X1-X2',g703:'SAMO3-IM N18 G.703 tributary CH3',ddi:'0414-XXX-2800',ext:'',tg:'TG1',stat:'active'}
+    ]
+  },
+  numbering: [
+    {range:'2800',type:'DDI / Main',station:'Agago 132SS',desc:'Main operator / control room'},
+    {range:'2801',type:'Extension',station:'Agago 132SS',desc:'Telephone Bell (also QT06 load)'},
+    {range:'2802-2803',type:'VoIP Extensions',station:'Agago 132SS',desc:'SNOM IP phones via GD4'},
+    {range:'2810-2817',type:'Analog Extensions',station:'Agago 132SS',desc:'AP8 analog ports'}
+  ],
+  ipReg: {
+    agago: [
+      {device:'FOX615-HE598811 CESM2-IM N11',serial:'HE598811',ip:'192.168.10.11',subnet:'255.255.255.0',gw:'192.168.10.1',vlan:'10 (Management)',snmp:'v2c',community:'uetcl_ro',nms:'10.0.0.5',lastPing:'',notes:'Network management interface'},
+      {device:'FOX615-HE598811 CESM2-IM N13',serial:'HE598811',ip:'192.168.10.13',subnet:'255.255.255.0',gw:'192.168.10.1',vlan:'10 (Management)',snmp:'v2c',community:'uetcl_ro',nms:'10.0.0.5',lastPing:'',notes:''},
+      {device:'OmniPCX CS3 Call Server',serial:'AG-PABX-01',ip:'192.168.10.50',subnet:'255.255.255.0',gw:'192.168.10.1',vlan:'20 (Voice)',snmp:'None',community:'',nms:'',lastPing:'',notes:'OmniPCX management IP'},
+      {device:'SNOM IP Phone Q8AG',serial:'Q8AG',ip:'192.168.20.201',subnet:'255.255.255.0',gw:'192.168.20.1',vlan:'20 (Voice)',snmp:'None',community:'',nms:'',lastPing:'',notes:'Ext 2800'}
+    ],
+    mukono:[],opuyo:[],mbale:[],lugogo:[],karuma:[],tororo:[]
+  },
+  maintenance: {
+    tasks: [
+      {id:'MT-001',taskType:'Battery Capacity Test (IEC 62485-3)',asset:'BENNING 48VDC Charger A+B',assetType:'Power System',interval:365,lastDone:'',nextDue:'2024-03-01',assignee:'HK',ref:'IEC 62485-3 §10.3',station:'mukono',status:'overdue',notes:'Pass threshold: 80% of rated capacity. Discharge at C10 rate.',history:[]},
+      {id:'MT-002',taskType:'Battery Capacity Test (IEC 62485-3)',asset:'BENNING 110VDC/80A Charger (SINGLE)',assetType:'Power System',interval:365,lastDone:'',nextDue:'2024-01-15',assignee:'HK',ref:'IEC 62485-3 §10.3',station:'mbale',status:'overdue',notes:'CRITICAL: Single charger, no redundancy. Test overdue. SPOF — consider temporary redundancy during test.',history:[]},
+      {id:'MT-003',taskType:'OTDR Fiber Test (IEC 61300)',asset:'Opuyo — Mbale OPGW SJ-MB-001',assetType:'Fiber Route',interval:365,lastDone:'',nextDue:'2024-06-01',assignee:'SR',ref:'IEC 61300-3-35',station:'mbale',status:'overdue',notes:'OTDR never performed on SJ-MB-001. Acceptance test outstanding.',history:[]},
+      {id:'MT-004',taskType:'Protection Functional Test (IEC 61850)',asset:'FOX615 TEPI1-IM N14–N17 (all 4 modules)',assetType:'Protection Link',interval:180,lastDone:'',nextDue:'2024-09-01',assignee:'HK',ref:'IEC 61850-10',station:'agago',status:'overdue',notes:'All 4 TEPI1-IM modules N14/N15/N16/N17 — confirm DIR: XXXX placeholders during this test.',history:[]},
+      {id:'MT-005',taskType:'Alarm System Test',asset:'FAMO1-IM F2-F5 Alarm Module',assetType:'Equipment',interval:90,lastDone:'',nextDue:'2024-12-01',assignee:'HK',ref:'IEC 61850-8-1',station:'agago',status:'overdue',notes:'Test each of F2-IN-1 through F4-IN-12 inputs and F5-OUT outputs.',history:[]},
+      {id:'MT-006',taskType:'PLC Coupling Check',asset:'ETL41 LINK 24 / ETL42 LINK 31',assetType:'PLC Link',interval:180,lastDone:'',nextDue:'2024-11-01',assignee:'HK',ref:'IEC 60834-1',station:'opuyo',status:'overdue',notes:'Check injection frequency, coupling capacitor, and channel level at both ends.',history:[]},
+      {id:'MT-007',taskType:'Battery Capacity Test (IEC 62485-3)',asset:'BENNING 48VDC Charger A',assetType:'Power System',interval:365,lastDone:'',nextDue:'2025-03-01',assignee:'HK',ref:'IEC 62485-3 §10.3',station:'agago',status:'overdue',notes:'',history:[]},
+      {id:'MT-008',taskType:'OTDR Fiber Test (IEC 61300)',asset:'Agago — Gulu OPGW SJ-AG-001 / SJ-AG-002',assetType:'Fiber Route',interval:365,lastDone:'2023-09-10',nextDue:'2024-09-10',assignee:'SR',ref:'IEC 61300-3-35',station:'agago',status:'overdue',notes:'SJ-AG-002 showed 0.11→0.14 dB trend. Monitor.',history:[{date:'2023-09-10',tech:'SR',result:'marginal',measured:'SJ-AG-002: 0.14 dB (was 0.11 dB)',notes:'Slight increase, continue to monitor next year'}]}
+    ]
+  },
+  cars: [
+    {id:'CAR-001',station:'Lugogo NCC',item:'MDF/IDF/KRONE Documentation Completely Absent',lvl:'critical',own:'HK',due:'2025-06-30',stat:'open',desc:'Lugogo NCC: all MDF, IDF, and KRONE block documentation is completely absent. This is the heart of the national network. Every KRONE pair must be documented per ISO 14763-3.',close:'',ts:Date.now()-864e5*30},
+    {id:'CAR-002',station:'Mbale Mobile SS',item:'Single Charger SPOF — No Redundancy',lvl:'critical',own:'HK',due:'2025-03-31',stat:'open',desc:'BENNING 110VDC/80A: single charger with no redundancy. 4-deep SPOF chain: charger→battery→QC8→converter→48VDC telecom. IEC 62485-3 requires annual capacity test. Battery capacity test overdue.',close:'',ts:Date.now()-864e5*14},
+    {id:'CAR-003',station:'Agago 132SS',item:'TEPI1-IM N14-N17 Protection DIR: XXXX Unconfirmed',lvl:'critical',own:'HK',due:'2025-04-30',stat:'open',desc:'All 4 TEPI1-IM modules (N14, N15, N16, N17) have "DIR: XXXX" placeholder labels. Remote station identities unconfirmed. Cannot verify end-to-end protection path. IEC 60834-1 requires documented end-to-end verification.',close:'',ts:Date.now()-864e5*7},
+    {id:'CAR-004',station:'Karuma 400kV',item:'ETL600 PLC Register — Completely Undocumented',lvl:'critical',own:'SR',due:'2025-05-31',stat:'open',desc:'Three ETL600 PLC links (Kawanda, Kole, Olwiyo) are completely undocumented: no channel numbers, injection frequencies, coupling details, or remote station equipment references. IEC 60834-1.',close:'',ts:Date.now()-864e5*21},
+    {id:'CAR-005',station:'Kampala North',item:'SWT3000 + TTC110 Documentation Absent',lvl:'critical',own:'SR',due:'2025-04-01',stat:'open',desc:'SWT3000 teleprotection and TTC110 PLC at Kampala North are both undocumented. Consultant letter flagged this as a dangerous gap. No end-to-end path can be traced for protection channels.',close:'',ts:Date.now()-864e5*45},
+    {id:'CAR-006',station:'Tororo 132kV',item:'Total Documentation Absence',lvl:'critical',own:'SR',due:'2025-09-30',stat:'open',desc:'Tororo 132kV: total absence of all telecom documentation. No equipment register, no ODF cores, no power records, no protection links. Consultant letter flagged.',close:'',ts:Date.now()-864e5*60}
+  ],
+  changelog: []
+};
+
+function loadDB(){try{const s=localStorage.getItem(STORE);if(s){const d=JSON.parse(s);DB=Object.assign({},DB,d);}}catch(e){}}
+function saveDB(){try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){console.warn('localStorage save failed',e);}}
+function logChange(recType,field,prev,newv){
+  const entry={ts:new Date().toISOString(),user:DB.user,station:DB.activeSt,recType,field,prev:String(prev||''),newv:String(newv||'')};
+  DB.changelog.unshift(entry);
+  if(DB.changelog.length>500)DB.changelog=DB.changelog.slice(0,500);
+  saveDB();updateStats();
+}
+</script>
+
+<script>
+// ===== UI CORE =====
+function showTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('panel-'+t);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.tab').forEach(tab=>{tab.classList.toggle('active',tab.textContent.toUpperCase().includes(t.toUpperCase().slice(0,4))||tab.onclick&&tab.onclick.toString().includes("'"+t+"'"));});
+  renderTab(t);
+}
+function tabA(el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function navA(el){document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
+function showM(id){document.getElementById('modal-'+id).classList.add('open');}
+function closeM(id){document.getElementById('modal-'+id).classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));}});
+document.querySelectorAll('.mo').forEach(m=>{m.addEventListener('mousedown',function(e){if(e.target===this)this.classList.remove('open');});});
+
+function selectSt(id){
+  DB.activeSt=id;
+  localStorage.setItem('uetcl_active_station',id);
+  document.getElementById('hdr-st').textContent=(DB.stations[id]||{code:id}).code||id.toUpperCase();
+  document.querySelectorAll('.ni').forEach(n=>{if(n.onclick){const s=n.onclick.toString();n.classList.toggle('active',s.includes("'"+id+"'"));}});
+  const activePanel=document.querySelector('.panel.active');
+  if(activePanel)renderTab(activePanel.id.replace('panel-',''));
+  updateStats();
+}
+function setUser(){const v=document.getElementById('f-user').value.trim();if(v){DB.user=v;document.getElementById('cu').textContent=v;saveDB();}closeM('changeUser');}
+
+// ===== STATS BAR =====
+function updateStats(){
+  const st=DB.activeSt;
+  const kr=DB.krone[st]||[];
+  const totalKrone=kr.reduce((a,b)=>a+(b.pairs||[]).length,0);
+  document.getElementById('k-st').textContent=Object.keys(DB.stations).length;
+  document.getElementById('k-krone').textContent=totalKrone;
+  document.getElementById('k-odf').textContent=(DB.odf[st]||[]).length;
+  document.getElementById('k-sj').textContent=DB.splices.length;
+  document.getElementById('k-pw').textContent=Object.values(DB.power).flat().length;
+  document.getElementById('k-pr').textContent=DB.protection.length;
+  const overdue=(DB.maintenance.tasks||[]).filter(t=>taskStatus(t)==='overdue').length;
+  document.getElementById('k-mt').textContent=overdue;
+  const openCars=(DB.cars||[]).filter(c=>c.stat==='open'||c.stat==='in_progress').length;
+  document.getElementById('k-car').textContent=openCars;
+  const total=Object.keys(DB.stations).length;
+  const docd=Object.keys(DB.stations).filter(s=>(DB.odf[s]||[]).length>0||(DB.equipment[s]||[]).length>0).length;
+  document.getElementById('k-doc').textContent=total?Math.round(docd/total*100):0;
+  const today=new Date().toDateString();
+  const todayChanges=(DB.changelog||[]).filter(c=>new Date(c.ts).toDateString()===today).length;
+  document.getElementById('k-ch').textContent=todayChanges;
+}
+
+function taskStatus(t){
+  if(!t.nextDue)return'none';
+  const now=new Date(),due=new Date(t.nextDue),diff=(due-now)/(1000*3600*24);
+  if(diff<0)return'overdue';
+  if(diff<30)return'soon';
+  return'ok';
+}
+
+// ===== TAB ROUTER =====
+function renderTab(t){
+  if(t==='overview')renderOverview();
+  else if(t==='map')renderMap();
+  else if(t==='krone')renderKrone();
+  else if(t==='patch')renderPatch();
+  else if(t==='odf')renderODF();
+  else if(t==='equipment')renderEquipment();
+  else if(t==='power')renderPower();
+  else if(t==='protection')renderProtection();
+  else if(t==='plc')renderPLC();
+  else if(t==='fiber')renderFiber();
+  else if(t==='pabx')renderPabx();
+  else if(t==='ip')renderIP();
+  else if(t==='maintenance')renderMaintenance();
+  else if(t==='gaps')renderCARs();
+  else if(t==='changelog')renderChangelog();
+}
+
+// ===== OVERVIEW =====
+function renderOverview(){
+  const st=DB.activeSt, s=DB.stations[st]||{};
+  document.getElementById('ov-name').textContent=s.name||st;
+  document.getElementById('ov-volt').textContent=s.voltage||'—';
+  document.getElementById('ov-reg').textContent=s.region||'—';
+  document.getElementById('ov-gps').textContent=s.gps||'—';
+  document.getElementById('ov-eng').textContent=s.engineer||'—';
+  // KPI tiles
+  const eq=DB.equipment[st]||[],pw=DB.power[st]||[],odf=DB.odf[st]||[],kr=DB.krone[st]||[];
+  const pp=DB.patchPanels[st]||[],alm=DB.alarms[st]||[],ip=DB.ipReg[st]||[];
+  const openCars=(DB.cars||[]).filter(c=>c.station===st&&(c.stat==='open'||c.stat==='in_progress')).length;
+  const krPairs=kr.reduce((a,b)=>a+(b.pairs||[]).length,0);
+  const tiles=[
+    {v:eq.length,l:'Equipment',c:''},
+    {v:odf.length,l:'ODF Cores',c:'g'},
+    {v:krPairs,l:'KRONE Pairs',c:krPairs===0?'r':'p'},
+    {v:pp.reduce((a,b)=>a+(b.ports||[]).length,0),l:'Patch Ports',c:''},
+    {v:alm.length,l:'Alarm Inputs',c:''},
+    {v:pw.length,l:'Power Systems',c:''},
+    {v:ip.length,l:'IP Addresses',c:''},
+    {v:openCars,l:'Open CARs',c:openCars>0?'r':'g'},
+    {v:(DB.maintenance.tasks||[]).filter(t=>t.station===st&&taskStatus(t)==='overdue').length,l:'Tasks Overdue',c:'o'},
+    {v:(DB.protection||[]).filter(p=>p.loc===st&&p.stat==='active').length,l:'Prot. Links',c:''}
+  ];
+  document.getElementById('kpiTiles').innerHTML=tiles.map(t=>`<div class="kpi-tile"><div class="kv" style="color:${t.c==='g'?'var(--grn)':t.c==='r'?'var(--red)':t.c==='o'?'var(--ora)':t.c==='p'?'var(--pur)':'var(--ac)'}">${t.v}</div><div class="kl">${t.l}</div></div>`).join('');
+  // Impact map
+  const pwChain=pw.filter(p=>p.red==='no').map(p=>`<div class="imap-item cr">⚡ ${p.type} — SINGLE / SPOF</div>`).join('')+(pw.filter(p=>p.red==='yes').map(p=>`<div class="imap-item">✓ ${p.type} — Redundant</div>`).join(''));
+  document.getElementById('imp-power').innerHTML=pwChain||'<div class="imap-item" style="opacity:.4;">No power records</div>';
+  const eqList=eq.slice(0,5).map(e=>`<div class="imap-item${e.spof==='yes'?' cr':''}">${e.spof==='yes'?'⚠ ':''}<span class="ind ${e.spof==='yes'?'ir':'ig'}"></span>${e.type}</div>`).join('');
+  document.getElementById('imp-equip').innerHTML=eqList||'<div class="imap-item" style="opacity:.4;">No equipment</div>';
+  const deps=[];
+  if(krPairs===0)deps.push('<div class="imap-item cr">⚠ KRONE not documented</div>');
+  if(pp.reduce((a,b)=>a+(b.ports||[]).length,0)===0)deps.push('<div class="imap-item wa">⚠ Patch panels absent</div>');
+  if(alm.length===0)deps.push('<div class="imap-item wa">⚠ Alarm wiring not mapped</div>');
+  if(ip.length===0)deps.push('<div class="imap-item wa">⚠ IP register absent</div>');
+  document.getElementById('imp-deps').innerHTML=deps.join('')||'<div class="imap-item" style="color:var(--grn);">✓ No critical dependencies missing</div>';
+  // Equipment cards
+  document.getElementById('ov-eq-cnt').textContent=eq.length+' items';
+  document.getElementById('ov-equip').innerHTML=eq.map(e=>`<div class="card" onclick="showTab('equipment')"><div class="ch"><div><div class="ct">${e.type}</div><div class="cs">${e.serial||'—'} · ${e.loc||'—'}</div></div>${e.spof==='yes'?`<span class="bd0 bw">SPOF</span>`:''}</div><div class="cb"><div class="cr"><span class="k">Make</span><span class="v">${e.make||'—'}</span></div><div class="cr"><span class="k">Ports</span><span class="v a">${(e.ports||[]).length}</span></div><div class="cr"><span class="k">Depends</span><span class="v">${e.deps||'—'}</span></div></div></div>`).join('')||'<div style="font-size:8px;color:var(--tx3);grid-column:1/-1;padding:8px 0;">No equipment records for this station. <button class="btn" onclick="showM(\'addEquip\')">+ Add Equipment</button></div>';
+  // Power cards
+  document.getElementById('ov-pw-cnt').textContent=pw.length+' systems';
+  document.getElementById('ov-power').innerHTML=pw.map(p=>`<div class="pb"><div class="pbh"><span class="ind ${p.red==='no'?'ir':'ig'}"></span><b>${p.type}</b> — ${p.make||'—'} ${p.rating||'—'} ${p.red==='no'?'<span class="bd0 bw">SINGLE ⚠</span>':''}</div><div class="pr"><span class="k">Battery</span><span class="v">${p.bat||'—'}</span></div><div class="pr"><span class="k">Last Capacity Test</span><span class="v ${!p.lastTest?'r':'g'}">${p.lastTest||'⚠ NEVER TESTED'}</span></div><div class="pr"><span class="k">Capacity</span><span class="v ${p.cap&&p.cap<80?'r':p.cap?'g':''}">${p.cap!=null?p.cap+'%':'—'}</span></div><div class="pr"><span class="k">Parent Supply</span><span class="v">${p.parent||'None (top of chain)'}</span></div></div>`).join('')||'<div style="font-size:8px;color:var(--tx3);padding:8px 0;">No power records.</div>';
+}
+
+// ===== MAP =====
+let mapScale=1,mapDrag={dragging:false,target:null,ox:0,oy:0,sx:0,sy:0};
+let ssdTargetSt=null;
+
+function renderMap(){
+  renderFiberLines();
+  renderSpliceMarkers();
+  renderNodes();
+  renderSpliceTable();
+  initMapDrag();
+}
+function renderFiberLines(){
+  const g=document.getElementById('fiberSvg');
+  g.innerHTML='';
+  DB.connections.forEach(c=>{
+    const a=DB.nodes[c.from],b=DB.nodes[c.to];
+    if(!a||!b)return;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+    line.setAttribute('stroke',c.color||'#00c8ff');line.setAttribute('stroke-width','2');
+    if(c.dash)line.setAttribute('stroke-dasharray','6 4');
+    const lx=(a.x+b.x)/2,ly=(a.y+b.y)/2;
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',lx);txt.setAttribute('y',ly-4);txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('style','font-size:7px;fill:rgba(120,160,200,.6);font-family:JetBrains Mono,monospace;');
+    txt.textContent=c.label||'';
+    g.appendChild(line);g.appendChild(txt);
+  });
+}
+function renderSpliceMarkers(){
+  const g=document.getElementById('spliceSvg');
+  g.innerHTML='';
+  DB.splices.forEach(sj=>{
+    const mx=sj.mx||0,my=sj.my||sj.y||0;
+    if(!mx&&!my)return;
+    const circ=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circ.setAttribute('cx',mx);circ.setAttribute('cy',my);circ.setAttribute('r','4');
+    circ.setAttribute('fill',sj.status==='active'?'var(--ac4)':sj.status==='unverified'?'var(--ora)':'var(--red)');
+    circ.setAttribute('stroke','rgba(0,0,0,.5)');circ.setAttribute('stroke-width','1');
+    circ.setAttribute('cursor','pointer');
+    circ.addEventListener('click',()=>openSpop(sj,mx,my));
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',mx+6);txt.setAttribute('y',my+3);
+    txt.setAttribute('style','font-size:6px;fill:rgba(255,215,0,.7);font-family:JetBrains Mono,monospace;');
+    txt.textContent=sj.id;
+    g.appendChild(circ);g.appendChild(txt);
+  });
+}
+function renderNodes(){
+  const g=document.getElementById('nodesSvg');
+  g.innerHTML='';
+  Object.entries(DB.nodes).forEach(([id,n])=>{
+    const grp=document.createElementNS('http://www.w3.org/2000/svg','g');
+    grp.setAttribute('cursor','pointer');
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',n.x);circle.setAttribute('cy',n.y);circle.setAttribute('r',n.r||7);
+    circle.setAttribute('fill',n.color||'#00c8ff');circle.setAttribute('stroke','rgba(0,0,0,.4)');circle.setAttribute('stroke-width','1.5');
+    const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ring.setAttribute('cx',n.x);ring.setAttribute('cy',n.y);ring.setAttribute('r',(n.r||7)+4);
+    ring.setAttribute('fill','none');ring.setAttribute('stroke',n.color||'#00c8ff');ring.setAttribute('stroke-width','.5');ring.setAttribute('opacity','.3');
+    const lbl=document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x',n.x);lbl.setAttribute('y',n.y+(n.r||7)+11);lbl.setAttribute('text-anchor','middle');
+    lbl.setAttribute('style','font-size:7px;fill:rgba(200,220,240,.75);font-family:Syne,sans-serif;font-weight:700;');
+    lbl.textContent=n.label||id;
+    grp.appendChild(ring);grp.appendChild(circle);grp.appendChild(lbl);
+    grp.addEventListener('click',()=>openSSD(id));
+    grp.addEventListener('mousedown',e=>startNodeDrag(e,id));
+    g.appendChild(grp);
+  });
+}
+function startNodeDrag(e,id){
+  e.stopPropagation();
+  const svg=document.getElementById('gridMap');
+  const pt=svg.createSVGPoint();
+  mapDrag={dragging:true,target:id,ox:e.clientX,oy:e.clientY,sx:DB.nodes[id].x,sy:DB.nodes[id].y};
+  const mm=ev=>{
+    if(!mapDrag.dragging)return;
+    const dx=(ev.clientX-mapDrag.ox)/mapScale,dy=(ev.clientY-mapDrag.oy)/mapScale;
+    DB.nodes[id].x=Math.round(mapDrag.sx+dx);
+    DB.nodes[id].y=Math.round(mapDrag.sy+dy);
+    if(DB.stations[id]){DB.stations[id].mx=DB.nodes[id].x;DB.stations[id].my=DB.nodes[id].y;}
+    renderFiberLines();renderSpliceMarkers();renderNodes();
+  };
+  const mu=()=>{if(mapDrag.dragging){mapDrag.dragging=false;saveDB();}document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);};
+  document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+}
+function openSSD(id){
+  ssdTargetSt=id;
+  const s=DB.stations[id]||{};
+  document.getElementById('ssd-name').textContent=s.name||id;
+  document.getElementById('ssd-tag').textContent=(s.code||id.toUpperCase())+' · '+( s.voltage||'—');
+  document.getElementById('ssd-v').textContent=s.voltage||'—';
+  document.getElementById('ssd-r').textContent=s.region||'—';
+  document.getElementById('ssd-gps').textContent=s.gps||'—';
+  const eq=DB.equipment[id]||[],pw=DB.power[id]||[],odf=DB.odf[id]||[],kr=DB.krone[id]||[];
+  document.getElementById('ssd-tel').innerHTML=`<div class="ssd-row"><span class="k">Equipment</span><span class="v">${eq.length}</span></div><div class="ssd-row"><span class="k">ODF Cores</span><span class="v">${odf.length}</span></div><div class="ssd-row"><span class="k">KRONE Pairs</span><span class="v ${kr.length===0?'r':''}">${kr.reduce((a,b)=>a+(b.pairs||[]).length,0)||'⚠ None'}</span></div>`;
+  document.getElementById('ssd-pw').innerHTML=pw.map(p=>`<div class="ssd-row"><span class="k">${p.type}</span><span class="v ${p.red==='no'?'r':''}">${p.rating||'—'}${p.red==='no'?' ⚠':''}</span></div>`).join('')||'<div class="ssd-row" style="opacity:.5;font-size:6px;">No power records</div>';
+  const openCars=(DB.cars||[]).filter(c=>c.station===id&&c.stat==='open').length;
+  document.getElementById('ssd-doc').innerHTML=`<div class="ssd-row"><span class="k">Open CARs</span><span class="v ${openCars>0?'r':'g'}">${openCars}</span></div>`;
+  document.getElementById('ssDet').classList.add('open');
+}
+function closeSSD(){document.getElementById('ssDet').classList.remove('open');ssdTargetSt=null;}
+function goToSt(){if(ssdTargetSt){selectSt(ssdTargetSt);showTab('overview');closeSSD();}}
+function openSpop(sj,mx,my){
+  document.getElementById('spop-id').textContent=sj.id;
+  document.getElementById('spop-body').innerHTML=`<div class="ssd-row"><span class="k">Route</span><span class="v">${sj.route}</span></div><div class="ssd-row"><span class="k">GPS</span><span class="v" style="font-size:6px;">${sj.gps||'—'}</span></div><div class="ssd-row"><span class="k">Chainage</span><span class="v">${sj.chain||'—'} km</span></div><div class="ssd-row"><span class="k">Tower/Pole</span><span class="v">${sj.tower||'—'}</span></div><div class="ssd-row"><span class="k">Atten</span><span class="v ${sj.atten>0.2?'r':sj.atten?'g':''}">${sj.atten!=null?sj.atten+' dB':'Not tested'}</span></div><div class="ssd-row"><span class="k">OTDR Tests</span><span class="v">${(sj.history||[]).length}</span></div>`;
+  document.getElementById('f-otdrjid').value=sj.id;
+  const spop=document.getElementById('spop');
+  spop.style.left=(mx+15)+'px';spop.style.top=(my-30)+'px';spop.classList.add('open');
+}
+function closeSpop(){document.getElementById('spop').classList.remove('open');}
+function openOTDR(){const id=document.getElementById('f-otdrjid').value;closeSpop();if(id){document.getElementById('otdrModalTitle').textContent='OTDR History — '+id;renderOTDRHistory(id);showM('otdrHistory');}}
+function renderOTDRHistory(id){
+  const sj=DB.splices.find(s=>s.id===id);if(!sj)return;
+  const hist=(sj.history||[]);
+  document.getElementById('otdrHistBody').innerHTML=hist.length===0?'<div style="font-size:8px;color:var(--tx3);padding:5px 0;">No OTDR tests recorded yet.</div>':
+    `<div class="otdr-hist">${hist.map((h,i)=>`<div class="otdr-row"><span style="color:var(--tx3);width:90px;font-size:6px;">${h.date||'—'}</span><span style="color:var(--tx2);width:70px;">${h.tech||'—'}</span><span style="color:${h.atten>0.2?'var(--red)':h.atten>0.15?'var(--ora)':'var(--grn)'};width:60px;font-weight:700;">${h.atten!=null?h.atten+' dB':'—'}</span><span style="flex:1;color:var(--tx2);">${h.equipment||'—'}</span><span style="flex:1;color:var(--tx3);">${h.notes||''}</span></div>`).join('')}</div>`;
+}
+function addOTDR(){
+  const id=document.getElementById('f-otdrjid').value;
+  const sj=DB.splices.find(s=>s.id===id);if(!sj)return;
+  sj.history=sj.history||[];
+  sj.history.push({date:document.getElementById('f-otdrdate').value,tech:document.getElementById('f-otdrtech').value,atten:parseFloat(document.getElementById('f-otdratten').value)||null,equipment:document.getElementById('f-otdreq2').value,notes:document.getElementById('f-otrdn').value});
+  saveDB();renderOTDRHistory(id);logChange('Splice OTDR','history',id,'Added test result');
+}
+function renderSpliceTable(){
+  document.getElementById('sj-cnt').textContent=DB.splices.length+' joints';
+  document.getElementById('sjBody').innerHTML=DB.splices.map(sj=>`<tr><td class="pk ac">${sj.id}</td><td>${sj.route||'—'}</td><td class="m" style="font-size:6px;">${sj.gps||'—'}</td><td>${sj.chain||'—'} km</td><td>${sj.tower||'—'}</td><td>${sj.enc||'—'}</td><td>${sj.ctype||'—'}</td><td>${sj.cores||'—'}</td><td>${sj.method||'—'}</td><td>${sj.date||'—'}</td><td>${sj.tech||'—'}</td><td style="color:${!sj.otdrDate?'var(--red)':'var(--tx2)'};">${sj.otdrDate||'⚠ None'}</td><td style="color:${sj.atten>0.2?'var(--red)':sj.atten?'var(--grn)':'var(--ora)'};">${sj.atten!=null?sj.atten+' dB':'—'}</td><td><span class="bd0 ${sj.status==='active'?'ba':sj.status==='unverified'?'bsc':'bw'}">${sj.status||'—'}</span></td><td><button class="btn sm" onclick="openSpopById('${sj.id}')">OTDR</button></td></tr>`).join('');
+}
+function openSpopById(id){const sj=DB.splices.find(s=>s.id===id);if(sj){document.getElementById('otdrModalTitle').textContent='OTDR History — '+id;document.getElementById('f-otdrjid').value=id;renderOTDRHistory(id);showM('otdrHistory');}}
+function mapZoom(f){mapScale=Math.max(0.4,Math.min(3,mapScale*f));document.getElementById('gridMap').style.transform=`scale(${mapScale})`;document.getElementById('gridMap').style.transformOrigin='top left';}
+function mapReset(){mapScale=1;document.getElementById('gridMap').style.transform='scale(1)';}
+function mapFilter(type,btn){document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function initMapDrag(){}
+</script>
+
+<script>
+// ===== KRONE =====
+function renderKrone(){
+  const st=DB.activeSt;
+  document.getElementById('krone-st').textContent=st.toUpperCase();
+  const blocks=DB.krone[st]||[];
+  document.getElementById('krone-cnt').textContent=blocks.length+' blocks';
+  const wrap=document.getElementById('kroneWrap');
+  if(blocks.length===0){wrap.innerHTML='<div class="alert warn">No KRONE blocks documented for this station. <button class="btn" onclick="showM(\'addKrone\')">+ Add First Block</button></div>';document.getElementById('kroneBody').innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--tx3);padding:12px;">No pairs documented.</td></tr>';return;}
+  wrap.innerHTML=blocks.map(b=>`<div class="krone-block"><div class="kb-hdr"><span class="kb-id">${b.blockId}</span><span style="font-size:7px;color:var(--tx2);">${b.panel||'—'}</span><span style="font-size:6px;color:var(--tx3);margin-left:8px;">${b.type||'LSA-PLUS'}</span><span style="font-size:6px;color:var(--tx3);margin-left:8px;">DRG: ${b.drg||'—'}</span><span class="bd0 ${(b.pairs||[]).filter(p=>p.traffic&&p.traffic!=='Spare').length>0?'ba':'bs'}" style="margin-left:auto;">${(b.pairs||[]).filter(p=>p.traffic&&p.traffic!=='Spare').length}/${(b.pairs||[]).length} USED</span></div><div class="kth"><span>#</span><span>WIRE A</span><span>WIRE B</span><span>FROM TERMINAL</span><span>TO TERMINAL</span><span>TRAFFIC TYPE</span><span>SIGNAL LEVEL</span><span>VERIFIED</span><span>EDIT</span></div>${(b.pairs||[]).map(p=>`<div class="pair-row"><span style="color:var(--tx3);">${p.num}</span><span><span class="cdot" style="background:${wireColor(p.ca)};"></span> ${p.ca||'—'}</span><span><span class="cdot" style="background:${wireColor(p.cb)};"></span> ${p.cb||'—'}</span><span style="color:${p.from?'var(--tx)':'var(--tx3)'};">${p.from||'—'}</span><span style="color:${p.to?'var(--tx)':'var(--tx3)'};">${p.to||'—'}</span><span style="color:${p.traffic&&p.traffic!=='Spare'?'var(--ac2)':'var(--tx3)'};">${p.traffic||'—'}</span><span style="font-size:6px;">${p.signal||'—'}</span><span><span class="bd0 ${p.verified==='yes'?'ba':'bs'}">${p.verified==='yes'?'✓ YES':'NO'}</span></span><span><button class="btn sm" onclick="">✎</button></span></div>`).join('')}</div>`).join('');
+  // Table
+  const allPairs=blocks.flatMap(b=>(b.pairs||[]).map(p=>({...p,blockId:b.blockId,panel:b.panel,drg:b.drg})));
+  document.getElementById('kroneBody').innerHTML=allPairs.map(p=>`<tr><td class="ac">${p.blockId}</td><td>${p.panel||'—'}</td><td style="color:var(--ac4);">${p.num}</td><td><span class="cdot" style="background:${wireColor(p.ca)};"></span> ${p.ca||'—'}</td><td><span class="cdot" style="background:${wireColor(p.cb)};"></span> ${p.cb||'—'}</td><td style="color:var(--tx);">${p.from||'—'}</td><td style="color:var(--tx);">${p.to||'—'}</td><td style="color:${p.traffic&&p.traffic!=='Spare'?'var(--ac2)':'var(--tx3)'};">${p.traffic||'—'}</td><td style="font-size:6px;">${p.signal||'—'}</td><td><span class="bd0 ${p.verified==='yes'?'ba':'bs'}">${p.verified==='yes'?'✓':'NO'}</span></td><td style="font-size:6px;color:var(--tx3);">${p.drg||'—'}</td></tr>`).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--tx3);padding:10px;">No pairs.</td></tr>';
+}
+function wireColor(c){const m={'White/Blue':'#e0f8ff','White/Orange':'#ffe8d0','Blue':'#4080ff','Orange':'#ff8040','White/Green':'#c0ffc0','Green':'#40c040','White/Brown':'#f0e0c0','Brown':'#a06030','White/Grey':'#e0e0e0','Grey':'#909090','Red/Blue':'#ff8080','Red':'#ff4040','Yellow':'#ffff40','Black/Blue':'#404080'};return m[c]||'#555';}
+
+// ===== PATCH PANELS =====
+function renderPatch(){
+  const st=DB.activeSt,pps=DB.patchPanels[st]||[];
+  const view=document.getElementById('patchView');
+  if(pps.length===0){view.innerHTML='<div class="alert warn">No patch panels documented for this station. TX/RX/SG fields are mandatory per consultant review. <button class="btn" onclick="showM(\'addPatch\')">+ Add First Panel</button></div>';return;}
+  view.innerHTML=pps.map(pp=>`<div class="pb" style="margin-bottom:12px;"><div class="pbh"><span style="font-family:\'Syne\',sans-serif;font-size:12px;font-weight:700;color:var(--ac4);">${pp.panelId}</span><span style="color:var(--tx2);font-size:7px;margin-left:5px;">${pp.type||'—'}</span><span style="color:var(--tx3);font-size:6px;margin-left:8px;">Location: ${pp.location||'—'}</span><span style="margin-left:auto;font-size:7px;color:var(--tx2);">${(pp.ports||[]).filter(p=>p.status!=='spare').length}/${pp.numPorts||'?'} USED</span></div>
+<div class="pp-grid" style="padding:8px;">${buildPPorts(pp)}</div>
+<div style="margin:4px 8px 8px;overflow-x:auto;"><table class="dt"><thead><tr><th>PORT</th><th>INCOMER (ODF CORE)</th><th>FRONT JUMPER DEST</th><th>TRAFFIC</th><th>TX</th><th>RX</th><th>SG (MANDATORY)</th><th>STATUS</th></tr></thead><tbody>${(pp.ports||[]).map(p=>`<tr><td class="y">${p.num}</td><td>${p.incomer||'—'}</td><td>${p.jumper||'—'}</td><td>${p.traffic||'—'}</td><td style="color:var(--ac);">${p.tx||'—'}</td><td style="color:var(--ac2);">${p.rx||'—'}</td><td style="color:${!p.sg?'var(--red)':'var(--ac3)'};">${p.sg||'⚠ MISSING'}</td><td><span class="bd0 ${p.status==='scada'?'bsc':p.status==='spare'?'bs':'ba'}">${p.status||'—'}</span></td></tr>`).join('')}</tbody></table></div></div>`).join('');
+}
+function buildPPorts(pp){
+  const ports=pp.ports||[],n=pp.numPorts||24;
+  let html='';
+  for(let i=1;i<=n;i++){
+    const p=ports.find(x=>x.num===i);
+    const cls=p?p.status||'used':'spare';
+    html+=`<div class="pp-port ${cls}" title="${p?(p.incomer||'')+(p.jumper?' → '+p.jumper:''):'Spare'}"><div style="color:var(--ac4);font-weight:700;font-size:8px;">${i}</div><div style="font-size:6px;color:var(--tx2);margin-top:2px;">${p?p.traffic||'—':'SPARE'}</div></div>`;
+  }
+  return html;
+}
+
+// ===== ODF =====
+function renderODF(){
+  const st=DB.activeSt,cores=DB.odf[st]||[],cables=DB.cables[st]||[];
+  document.getElementById('odf-cnt').textContent=cores.length+' cores';
+  document.getElementById('cable-cnt').textContent=cables.length+' cables';
+  // Cable schedule
+  document.getElementById('cableSched').innerHTML=cables.length===0?'<div style="font-size:8px;color:var(--tx3);padding:4px 0;">No cables. <button class="btn" onclick="showM(\'addCable\')">+ Add</button></div>':
+    cables.map(c=>`<div class="cable-item"><div class="fr-hdr"><span class="cable-ref">${c.ref}</span><span class="bd0 bf" style="margin-left:5px;">${c.type||'—'}</span><span style="font-size:7px;color:var(--tx2);margin-left:8px;">${c.len||'—'} · ${c.cores||'—'} cores</span><span style="font-size:6px;color:var(--tx3);margin-left:8px;">DRG: ${c.drg||'—'}</span></div><div style="font-size:7px;color:var(--tx2);">${c.from||'—'} → ${c.to||'—'}</div></div>`).join('');
+  // ODF rack
+  document.getElementById('odfRack').innerHTML='<div style="min-width:700px;">'+(cores.length===0?'<div style="font-size:8px;color:var(--tx3);padding:4px 0;">No ODF cores. <button class="btn" onclick="showM(\'addOdf\')">+ Add</button></div>':cores.map(c=>`<div class="op ${c.status||'spare'}" onclick=""><span style="width:22px;color:var(--ac4);font-weight:700;">${c.core}</span><span class="cdot" style="background:${wireColor(c.color||'')};"></span><span style="width:65px;font-weight:600;color:var(--tx);">${c.cable||'—'}</span><span style="width:60px;font-size:6px;color:var(--tx3);">${c.color||'—'}</span><span style="flex:1;color:var(--tx2);">${c.from||'—'}</span><span style="width:100px;font-size:6px;">${c.fport||'—'}</span><span style="color:var(--ac);">→</span><span style="flex:1;color:var(--tx2);">${c.to||'—'}</span><span style="width:80px;font-size:6px;">${c.tport||'—'}</span><span class="bd0 ${c.status==='spare'?'bs':c.status==='protection'?'bp':c.status==='scada'?'bsc':'ba'}" style="margin-left:4px;">${c.status||'—'}</span></div>`).join(''))+'</div>';
+  // Core register table
+  document.getElementById('odfBody').innerHTML=cores.map(c=>`<tr><td class="y">${c.core}</td><td class="ac">${c.cable||'—'}</td><td><span class="cdot" style="background:${wireColor(c.color||'')};"></span> ${c.color||'—'}</td><td>${c.from||'—'}</td><td style="font-size:6px;">${c.fport||'—'}</td><td>${c.to||'—'}</td><td style="font-size:6px;">${c.tport||'—'}</td><td style="color:${c.traffic?'var(--ac2)':'var(--tx3)'};">${c.traffic||'—'}</td><td>${c.txrx||'—'}</td><td style="color:${c.sg?'var(--ac3)':'var(--tx3)'};">${c.sg||'—'}</td><td style="font-size:6px;">${c.std||'—'}</td><td style="font-size:6px;">${c.conn||'—'}</td><td><span class="bd0 ${c.status==='spare'?'bs':c.status==='protection'?'bp':c.status==='scada'?'bsc':'ba'}">${c.status}</span></td><td style="font-size:6px;">${c.notes||'—'}</td><td><button class="btn sm dan" onclick="delCore('${st}',${c.core})">✕</button></td></tr>`).join('')||'<tr><td colspan="15" style="text-align:center;color:var(--tx3);padding:10px;">No ODF cores documented.</td></tr>';
+}
+function delCore(st,core){if(confirm('Delete core '+core+'?')){DB.odf[st]=(DB.odf[st]||[]).filter(c=>c.core!==core);saveDB();renderODF();logChange('ODF','core',core,'DELETED');}}
+function filterO(f,btn){document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+// ===== EQUIPMENT =====
+function renderEquipment(){
+  const st=DB.activeSt,eq=DB.equipment[st]||[];
+  const alm=DB.alarms[st]||[];
+  document.getElementById('alarm-cnt').textContent=alm.length+' inputs';
+  if(eq.length===0){document.getElementById('equipDetail').innerHTML='<div class="alert warn">No equipment records for this station. <button class="btn" onclick="showM(\'addEquip\')">+ Add Equipment</button></div>';}
+  else{
+    document.getElementById('equipDetail').innerHTML=eq.map((e,ei)=>{
+      const slots=(e.mods||'').split(',').filter(Boolean);
+      return `<div class="eq-rack"><div class="eq-rh"><span class="ind ${e.spof==='yes'?'ir':'ig'}"></span><b>${e.type}</b><span style="color:var(--tx3);">Serial: </span><span>${e.serial||'—'}</span><span style="color:var(--tx3);">Loc: </span><span>${e.loc||'—'}</span><span style="color:var(--tx3);">Make: </span><span>${e.make||'—'}</span><span style="color:var(--tx3);">DRG: </span><span>${e.drg||'—'}</span>${e.spof==='yes'?'<span class="bd0 bw">SPOF</span>':''}</div>
+      ${slots.map(s=>{
+        const parts=s.split(':'),slot=parts[0].trim(),mod=parts[1]||'';
+        const ports=(e.ports||[]).filter(p=>p.slot===slot);
+        return `<div class="eq-slot" onclick="togglePorts('pe-${ei}-${slot}')"><div class="slot-n">${slot}</div><div class="slot-m">${mod}</div><div class="slot-f">${modDesc(mod)}</div><div class="slot-p">${ports.length} ports <span style="color:var(--ac);">▸</span></div></div><div class="port-exp" id="pe-${ei}-${slot}">${ports.length===0?'<div style="font-size:7px;color:var(--tx3);padding:5px;">No ports documented for this slot. <button class="btn sm" onclick="showM(\'addPort\')">+ Add Port</button></div>':ports.map(p=>`<div class="pchip ${p.farEnd?'conn':'empty'}"><div class="pn2">${p.label||'—'}</div><div class="pd">${p.cable||'—'}</div><div class="pd">${p.farEnd||'—'}</div><div class="pt">${p.traffic||'—'} · ${p.verified==='yes'?'✓':'?'}</div></div>`).join('')}</div>`;
+      }).join('')}</div>`;
+    }).join('');
+  }
+  // Alarms
+  document.getElementById('alarmReg').innerHTML=alm.length===0?'<div style="font-size:8px;color:var(--tx3);padding:8px;">No alarm inputs documented. <button class="btn" onclick="showM(\'addAlarm\')">+ Add Alarm Input</button></div>':alm.map(a=>`<div class="alarm-row ${a.status==='active'?'act':''}"><span style="color:var(--ac3);font-weight:700;">${a.inputId||'—'}</span><span style="font-size:6px;">${a.slot||'—'}</span><span>${a.src||'—'}</span><span style="color:var(--tx);">${a.desc||'—'}</span><span style="font-size:6px;">${a.normalState||'—'}</span><span style="font-size:6px;color:var(--tx2);">${a.cable||'—'} ${a.terminal||''}</span><span><span class="bd0 ${a.status==='active'?'ba':'bs'}">${a.status||'—'}</span></span></div>`).join('');
+}
+function togglePorts(id){const el=document.getElementById(id);if(el)el.classList.toggle('open');}
+function modDesc(m){const d={
+  'FOX615 Multiplexer':'SDH Multiplexer',
+  'LEDS1-IM':'Low-rate data I/F','CESM2-IM':'Carrier Ethernet Switch','OPIC2-IM':'Optical Protection','SAMO3-IM':'STM-1/4/16 Optical',
+  'EPOI1-IM':'PoE Ethernet (12 port)','EPSI1-IM':'ETH-over-PDH','TEPI1-IM':'Teleprotection','GD4':'4-Port VoIP GW',
+  'AP8':'8-Port Analog Ext','CS3':'Call Server','PRA-T2':'ISDN PRI T2'
+};return d[m]||m||'—';}
+
+// ===== POWER =====
+function renderPower(){
+  const st=DB.activeSt,pw=DB.power[st]||[];
+  if(pw.length===0){document.getElementById('powerDetail').innerHTML='<div class="alert warn">No power records for this station. <button class="btn" onclick="showM(\'addPower\')">+ Add Power System</button></div>';return;}
+  document.getElementById('powerDetail').innerHTML=pw.map(p=>{
+    const loads=(p.loads||'').split('\n').filter(Boolean).map(l=>l.split('|'));
+    const bPct=p.cap!=null?p.cap:null;
+    const daysLeft=p.nextTest?(Math.round((new Date(p.nextTest)-new Date())/(1000*3600*24))):null;
+    const spofChain=p.parent?`<div class="alert warn">⚡ SPOF CHAIN: ${p.parent} → <b>${p.type}</b></div>`:'';
+    return `${p.red==='no'?'<div class="alert">⚠ SINGLE CHARGER — No redundancy. If this fails, entire telecom/protection supply fails.</div>':''}
+${spofChain}
+<div class="pb"><div class="pbh"><span class="ind ${p.red==='no'?'ir':'ig'}"></span><b>${p.type}</b> — ${p.make||'—'} ${p.rating||'—'} ${p.red==='no'?'<span class="bd0 bw">SINGLE / SPOF</span>':''}</div>
+<div class="pr"><span class="k">Battery</span><span class="v">${p.bat||'—'}</span></div>
+<div class="pr"><span class="k">Charge Mode</span><span class="v">${p.mode||'—'}</span></div>
+<div class="pr"><span class="k">AC Input</span><span class="v">${p.ac||'—'}</span></div>
+<div class="pr"><span class="k">Last Capacity Test</span><span class="v ${!p.lastTest?'r':'g'}">${p.lastTest||'⚠ NEVER — IEC 62485-3 Annual required'}</span></div>
+<div class="pr"><span class="k">Measured Capacity</span><span class="v ${bPct!==null&&bPct<80?'r':bPct!==null&&bPct>=80?'g':''}">${bPct!==null?bPct+'%':'—'}</span></div>
+<div class="pr"><span class="k">Next Test Due</span><span class="v ${daysLeft!==null&&daysLeft<0?'r':daysLeft!==null&&daysLeft<30?'o':'g'}">${p.nextTest||'—'}${daysLeft!==null?' ('+daysLeft+' days)':''}</span></div>
+<div class="pr"><span class="k">Parent Supply</span><span class="v">${p.parent||'None (top of chain)'}</span></div>
+<div class="pr"><span class="k">Drawing Reference</span><span class="v">${p.drg||'—'}</span></div>
+${loads.length>0?`<div style="padding:4px 9px;font-size:6px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;border-top:1px solid var(--bd);margin-top:3px;">Distribution Loads</div>`:''}
+${loads.map(l=>`<div class="pr"><span class="k" style="width:55px;">${(l[0]||'').trim()}</span><span style="flex:1;color:var(--tx);">${(l[1]||'').trim()}</span><span style="color:var(--ac4);">${(l[2]||'').trim()}</span></div>`).join('')}
+<div style="padding:5px 9px;"><button class="btn sm" onclick="showM('addMaint')">+ Schedule Battery Test</button></div></div>`;
+  }).join('');
+}
+
+// ===== PROTECTION =====
+function renderProtection(){
+  const prot=DB.protection||[];
+  const gaps=prot.filter(p=>p.stat==='gap'),unver=prot.filter(p=>p.ver==='no'&&p.stat!=='gap');
+  let banners='';
+  if(gaps.length)banners+=`<div class="alert">⚠ ${gaps.length} protection link(s) have documentation gaps — remote station unknown. IEC 60834-1 requires documented end-to-end path.</div>`;
+  if(unver.length)banners+=`<div class="alert warn">⚠ ${unver.length} link(s) not end-to-end verified. Schedule protection functional tests (180-day interval).</div>`;
+  document.getElementById('protBanners').innerHTML=banners;
+  // Path diagrams
+  document.getElementById('protPaths').innerHTML=prot.slice(0,8).map(p=>{
+    const colors={active:'var(--ac)',gap:'var(--red)',degraded:'var(--ora)'};
+    return `<div class="ppath"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;"><b style="font-size:9px;">${p.line||'—'}</b><span class="bd0 ${p.stat==='active'?'ba':p.stat==='gap'?'bw':'bsc'}">${p.stat||'—'}</span></div>
+<div class="pnodes">
+  <div class="pnode ied"><div class="pn2">${p.lied||'IED'}</div><div class="ps">${p.loc||'—'}</div></div>
+  <div class="pconn"><div class="pline" style="background:linear-gradient(90deg,${colors[p.stat]||'var(--ac)'},${colors[p.stat]||'var(--ac)'});"></div><div class="plbl">${p.cab||'cable'}</div></div>
+  <div class="pnode local"><div class="pn2">${p.lmux||'Local Mux'}</div><div class="ps">${p.lodf||'ODF cores'}</div></div>
+  <div class="pconn"><div class="pline" style="${p.stat==='gap'?'background:var(--red);':''}width:60px;"></div><div class="plbl">${p.fib||'fiber'}</div></div>
+  <div class="pnode remote"><div class="pn2">${p.rmux||'Remote Mux'}</div><div class="ps">${p.rodf||'ODF cores'}</div></div>
+  <div class="pconn"><div class="pline"></div><div class="plbl">${p.stat==='gap'?'⚠ UNCONFIRMED':''}</div></div>
+  <div class="pnode ied"><div class="pn2">${p.ried||'Remote IED'}</div><div class="ps">${p.rem||'—'}</div></div>
+</div>
+${p.notes?`<div style="font-size:6px;color:var(--tx3);margin-top:5px;">${p.notes}</div>`:''}</div>`;
+  }).join('');
+  // Table
+  document.getElementById('protBody').innerHTML=prot.map(p=>`<tr><td class="pk">${p.line||'—'}</td><td>${p.type||'—'}</td><td>${p.loc||'—'}</td><td>${p.lied||'—'}</td><td style="font-size:6px;">${p.lmux||'—'}</td><td style="font-size:6px;">${p.lodf||'—'}</td><td style="color:var(--ac2);font-size:6px;">${p.fib||'—'}</td><td>${p.ried||'—'}</td><td>${p.rem||'—'}</td><td style="font-size:6px;">${p.cab||'—'}</td><td><span class="bd0 ${p.ver==='yes'?'ba':'bs'}">${p.ver==='yes'?'✓ YES':'NO'}</span></td><td><span class="bd0 ${p.stat==='active'?'ba':p.stat==='gap'?'bw':'bsc'}">${p.stat||'—'}</span></td></tr>`).join('');
+}
+
+// ===== PLC =====
+function renderPLC(){
+  const plcs=DB.plc||[];
+  document.getElementById('plcList').innerHTML=plcs.map(p=>`<div class="plc-item"><div class="plc-hdr"><span class="plc-eq">${p.equipment||'—'}</span><span class="plc-ch">${p.channel||'GAP'}</span><span style="font-size:7px;color:var(--tx2);margin-left:8px;">${p.station||'—'}</span><span class="bd0 ${p.status==='active'?'ba':p.status==='gap'?'bw':'bsc'}" style="margin-left:auto;">${p.status||'—'}</span></div><div class="plc-meta"><div class="plc-cell"><div class="pk2">FREQ (Hz)</div><div class="pv">${p.freq||'—'}</div></div><div class="plc-cell"><div class="pk2">POWER LINE</div><div class="pv">${p.powerLine||'—'}</div></div><div class="plc-cell"><div class="pk2">48VDC SUPPLY</div><div class="pv">${p.supply||'—'}</div></div><div class="plc-cell"><div class="pk2">REMOTE STATION</div><div class="pv">${p.remStation||'—'}</div></div><div class="plc-cell"><div class="pk2">COUPLING</div><div class="pv">${p.coupling||'—'}</div></div><div class="plc-cell"><div class="pk2">CAP REF</div><div class="pv">${p.cap||'—'}</div></div><div class="plc-cell"><div class="pk2">LAST TEST</div><div class="pv" style="color:${!p.lastTest?'var(--red)':'var(--tx)'}">${p.lastTest||'⚠ None'}</div></div><div class="plc-cell"><div class="pk2">NOTES</div><div class="pv" style="font-size:6px;">${p.notes||'—'}</div></div></div></div>`).join('');
+  document.getElementById('plcBody').innerHTML=plcs.map(p=>`<tr><td>${p.station||'—'}</td><td class="ac2">${p.equipment||'—'}</td><td class="y">${p.channel||'—'}</td><td>${p.freq||'—'}</td><td>${p.powerLine||'—'}</td><td>${p.coupling||'—'}</td><td style="font-size:6px;">${p.supply||'—'}</td><td>${p.remStation||'—'}</td><td>${p.remEquip||'—'}</td><td style="color:${!p.lastTest?'var(--red)':'var(--tx2)'};">${p.lastTest||'⚠'}</td><td><span class="bd0 ${p.status==='active'?'ba':p.status==='gap'?'bw':'bsc'}">${p.status}</span></td></tr>`).join('');
+}
+
+// ===== FIBER =====
+function renderFiber(){
+  const routes=DB.fiber||[];
+  document.getElementById('fiberList').innerHTML=routes.map(r=>{
+    // Optical budget calc
+    const avgAtten=0.12,cableLoss=(r.len||0)*0.35,jointLoss=(r.joints||0)*avgAtten,connLoss=(r.conns||0)*0.3,totalLoss=cableLoss+jointLoss+connLoss;
+    const margin=(r.tx!=null&&r.rx!=null)?(r.tx-r.rx-totalLoss):null;
+    const mStat=margin===null?null:margin>6?'good':margin>3?'marg':'crit';
+    const mColor=mStat==='good'?'var(--grn)':mStat==='marg'?'var(--ora)':'var(--red)';
+    const mPct=margin!==null?Math.min(100,Math.round(margin/25*100)):0;
+    const pathNodes=(r.path||[r.from,'...',r.to]);
+    return `<div class="fr-item"><div class="fr-hdr"><span class="fr-name">${r.name||'—'}</span><span class="bd0 ${r.status==='active'?'ba':r.status==='gap'?'bw':'bs'}">${r.status||'—'}</span><span class="bd0 bf" style="margin-left:4px;">${r.ctype||'—'}</span><span style="font-size:7px;color:var(--tx2);margin-left:8px;">${r.len||'—'} km · ${r.cores||'—'} cores · ${r.joints||'—'} splices</span><span style="font-size:6px;color:var(--tx3);margin-left:auto;">${r.traffic||'—'}</span></div>
+<div class="fr-path">${pathNodes.map((n,i)=>`${i>0?'<div class="fr-conn"><div class="fr-line"></div><div class="fr-lbl"></div></div>':''}<div class="fr-node"><div class="fn">${n}</div></div>`).join('')}</div>
+<div class="opt-budget"><div style="font-size:7px;font-weight:700;color:var(--tx);margin-bottom:5px;display:flex;align-items:center;gap:8px;">📊 Optical Budget <span class="bd0 ${mStat?'b'+mStat:'bs'}">${margin!==null?margin.toFixed(1)+' dB margin':'Not calculated'}</span></div>
+<div class="opt-row"><span style="color:var(--tx3);">Cable Loss (${r.len||0} km × 0.35 dB/km)</span><span style="color:var(--tx);">${cableLoss.toFixed(2)} dB</span></div>
+<div class="opt-row"><span style="color:var(--tx3);">Splice Loss (${r.joints||0} joints × ~${avgAtten} dB avg)</span><span style="color:var(--tx);">${jointLoss.toFixed(2)} dB</span></div>
+<div class="opt-row"><span style="color:var(--tx3);">Connector Loss (${r.conns||0} conns × 0.3 dB)</span><span style="color:var(--tx);">${connLoss.toFixed(2)} dB</span></div>
+<div class="opt-total"><span>Total Path Loss</span><span style="color:var(--tx);">${totalLoss.toFixed(2)} dB</span></div>
+${r.tx!=null&&r.rx!=null?`<div style="display:flex;justify-content:space-between;font-size:8px;padding:3px 0;"><span style="color:var(--tx3);">TX Power: ${r.tx} dBm | RX Sensitivity: ${r.rx} dBm | Available Budget: ${(r.tx-r.rx).toFixed(1)} dB</span></div>`:''} 
+<div class="opt-bar"><div class="opt-fill" style="width:${mPct}%;background:${mColor};"></div></div>
+<div style="font-size:6px;color:var(--tx3);margin-top:2px;">ITU-T G.652D @ 1550nm · Green >6 dB · Amber 3–6 dB · Red <3 dB</div></div>
+${(r.notes)?`<div style="font-size:7px;color:var(--tx3);margin-top:5px;">${r.notes}</div>`:''}</div>`;
+  }).join('')||'<div class="alert warn">No fiber routes documented. <button class="btn" onclick="showM(\'addRoute\')">+ Add First Route</button></div>';
+}
+
+// ===== PABX =====
+function renderPabx(){
+  // Numbering plan
+  document.getElementById('pabxPlan').innerHTML='<div class="pabx-plan">'+DB.numbering.map(n=>`<div class="ext-range"><span style="color:var(--ac4);font-weight:700;width:90px;">${n.range}</span><span class="bd0 bf" style="margin-right:5px;">${n.type}</span><span style="color:var(--tx2);">${n.station||'—'} — ${n.desc||'—'}</span></div>`).join('')+'</div>';
+  // Module table
+  const allPabx=Object.values(DB.pabx).flat();
+  document.getElementById('pabxBody').innerHTML=allPabx.map(p=>`<tr><td>${p.station||'—'}</td><td>${p.sys||'—'}</td><td class="ac4">${p.mod||'—'}</td><td>${p.fn||'—'}</td><td style="color:var(--ac2);font-size:7px;">${p.eth||'—'}</td><td style="font-size:7px;">${p.g703||'—'}</td><td>${p.ddi||'—'}</td><td>${p.ext||'—'}</td><td>${p.tg||'—'}</td><td><span class="bd0 ${p.stat==='active'?'ba':'bw'}">${p.stat||'—'}</span></td></tr>`).join('');
+}
+
+// ===== IP REGISTER =====
+let ipFilter='all';
+function ipFilt(f,btn){ipFilter=f;document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderIP();}
+function renderIP(){
+  let recs=[];
+  if(ipFilter==='current'){recs=DB.ipReg[DB.activeSt]||[];}
+  else{recs=Object.entries(DB.ipReg).flatMap(([st,arr])=>arr.map(r=>({...r,_st:st})));}
+  const view=document.getElementById('ipView');
+  if(recs.length===0){view.innerHTML='<div class="alert warn">No IP addresses documented. <button class="btn" onclick="showM(\'addIP\')">+ Add IP Address</button></div>';return;}
+  // Group by station
+  const bySt={};
+  recs.forEach(r=>{const k=r._st||DB.activeSt;if(!bySt[k])bySt[k]=[];bySt[k].push(r);});
+  view.innerHTML=Object.entries(bySt).map(([st,arr])=>`<div class="pb" style="margin-bottom:9px;"><div class="pbh"><b>${DB.stations[st]?DB.stations[st].name:st}</b><span style="margin-left:auto;font-size:6px;color:var(--tx3);">${arr.length} devices</span></div>${arr.map(r=>`<div class="ip-item"><div class="ip-addr">${r.ip||'—'}</div><span style="color:var(--tx2);flex:1;">${r.device||'—'}</span><span style="color:var(--tx3);font-size:6px;width:110px;">${r.subnet||'—'}</span><span style="font-size:6px;color:var(--tx3);width:90px;">GW: ${r.gw||'—'}</span><span style="font-size:6px;color:var(--tx3);width:60px;">${r.vlan||'—'}</span><span style="font-size:6px;color:var(--ac4);width:50px;">SNMP ${r.snmp||'—'}</span><span style="font-size:6px;color:var(--tx3);">NMS: ${r.nms||'—'}</span></div>`).join('')}</div>`).join('');
+}
+
+// ===== MAINTENANCE =====
+let maintFilter='all';
+function filtM(f,btn){maintFilter=f;document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMaintenance();}
+function renderMaintenance(){
+  let tasks=DB.maintenance.tasks||[];
+  if(maintFilter!=='all')tasks=tasks.filter(t=>taskStatus(t)===maintFilter);
+  tasks.sort((a,b)=>{const o={overdue:0,soon:1,ok:2,none:3};return(o[taskStatus(a)]||3)-(o[taskStatus(b)]||3);});
+  document.getElementById('maint-cnt').textContent=tasks.length+' tasks';
+  // Summary tiles
+  const all=DB.maintenance.tasks||[];
+  const ov=all.filter(t=>taskStatus(t)==='overdue').length;
+  const sn=all.filter(t=>taskStatus(t)==='soon').length;
+  const ok=all.filter(t=>taskStatus(t)==='ok').length;
+  document.getElementById('maintSummary').innerHTML=`<div class="kpi-tile"><div class="kv" style="color:var(--red);">${ov}</div><div class="kl">Overdue</div></div><div class="kpi-tile"><div class="kv" style="color:var(--ora);">${sn}</div><div class="kl">Due Soon (&lt;30d)</div></div><div class="kpi-tile"><div class="kv" style="color:var(--grn);">${ok}</div><div class="kl">On Schedule</div></div><div class="kpi-tile"><div class="kv">${all.length}</div><div class="kl">Total Tasks</div></div>`;
+  // Task cards
+  document.getElementById('maintGrid').innerHTML=tasks.map(t=>{
+    const s=taskStatus(t);
+    const daysLeft=t.nextDue?Math.round((new Date(t.nextDue)-new Date())/(1000*3600*24)):null;
+    const pct=t.interval&&t.lastDone?Math.min(100,Math.round((new Date()-new Date(t.lastDone))/(t.interval*864e5)*100)):0;
+    return `<div class="mt ${s}"><div class="mt-title"><span class="ind ${s==='overdue'?'ir':s==='soon'?'io':'ig'}"></span>${t.taskType||'—'}</div><div class="mt-meta">${t.asset||'—'}<br>Station: <b>${t.station||'—'}</b><br>Assigned: ${t.assignee||'—'}<br>Last Done: ${t.lastDone||'⚠ Never'}<br>Next Due: <b style="color:${s==='overdue'?'var(--red)':s==='soon'?'var(--ora)':'var(--grn)'}">${t.nextDue||'—'}${daysLeft!==null?' ('+daysLeft+'d)':''}</b><br><span style="font-size:6px;color:var(--tx3);">${t.ref||'—'}</span></div><div class="mt-bar"><div class="mt-fill" style="width:${pct}%;background:${s==='overdue'?'var(--red)':s==='soon'?'var(--ora)':'var(--grn)'};"></div></div><div style="display:flex;gap:4px;margin-top:6px;"><button class="btn sm pri" onclick="openCompleteMT('${t.id}')">✓ Complete</button><button class="btn sm" onclick="showM('addMaint')">✎ Edit</button></div></div>`;
+  }).join('')||'<div style="font-size:8px;color:var(--tx3);grid-column:1/-1;">No tasks match filter.</div>';
+  // History
+  const hist=(DB.maintenance.tasks||[]).flatMap(t=>(t.history||[]).map(h=>({...h,taskType:t.taskType,asset:t.asset,station:t.station,taskId:t.id})));
+  hist.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  document.getElementById('maintHist').innerHTML=hist.slice(0,50).map(h=>`<tr><td>${h.date||'—'}</td><td>${h.station||'—'}</td><td>${h.taskType||'—'}</td><td>${h.asset||'—'}</td><td>${h.tech||'—'}</td><td><span class="bd0 ${h.result==='pass'?'ba':h.result==='fail'?'bw':'bsc'}">${h.result||'—'}</span></td><td>${h.measured||'—'}</td><td>${h.carRaised?'<span class="bd0 bw">CAR Raised</span>':'—'}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:10px;">No completion history.</td></tr>';
+}
+function openCompleteMT(id){
+  const t=(DB.maintenance.tasks||[]).find(x=>x.id===id);if(!t)return;
+  document.getElementById('f-ctid').value=id;
+  document.getElementById('cmTaskInfo').innerHTML=`<b>${t.taskType}</b><br>Asset: ${t.asset} · Station: ${t.station}<br>Last Done: ${t.lastDone||'Never'} · Due: ${t.nextDue||'—'}<br>Ref: ${t.ref||'—'}`;
+  document.getElementById('f-cdate').value=new Date().toISOString().split('T')[0];
+  showM('completeMaint');
+}
+function completeMT(){
+  const id=document.getElementById('f-ctid').value;
+  const t=(DB.maintenance.tasks||[]).find(x=>x.id===id);if(!t)return;
+  const date=document.getElementById('f-cdate').value;
+  const tech=document.getElementById('f-ctech').value;
+  const result=document.getElementById('f-cresult').value;
+  const meas=document.getElementById('f-cmeas').value;
+  const car=document.getElementById('f-ccar').value;
+  const notes=document.getElementById('f-cnotes2').value;
+  t.history=t.history||[];
+  t.history.push({date,tech,result,measured:meas,notes,carRaised:car==='yes'});
+  t.lastDone=date;
+  if(t.interval&&date){const d=new Date(date);d.setDate(d.getDate()+t.interval);t.nextDue=d.toISOString().split('T')[0];}
+  t.status=result==='fail'?'overdue':'ok';
+  if(car==='yes'){DB.cars=DB.cars||[];DB.cars.push({id:'CAR-'+(DB.cars.length+1).toString().padStart(3,'0'),station:t.station,item:'Maintenance Fail: '+t.taskType,lvl:'warning',own:tech,due:'',stat:'open',desc:'Task: '+t.asset+'. Result: '+meas+'. '+notes,close:'',ts:Date.now()});}
+  saveDB();closeM('completeMaint');renderMaintenance();logChange('Maintenance',t.taskType,'—',result+' '+meas);updateStats();
+}
+function autoGenMaint(){
+  let added=0;
+  // Battery tests for all power systems
+  Object.entries(DB.power).forEach(([st,pws])=>{
+    pws.forEach(p=>{
+      const id='MT-AUTO-'+Date.now()+Math.random().toString(36).slice(2);
+      const exists=(DB.maintenance.tasks||[]).some(t=>t.station===st&&t.assetType==='Power System'&&t.asset===p.type+' '+p.make);
+      if(!exists){DB.maintenance.tasks.push({id,taskType:'Battery Capacity Test (IEC 62485-3)',asset:p.type+' '+p.make,assetType:'Power System',interval:365,lastDone:p.lastTest||'',nextDue:p.nextTest||new Date(Date.now()+365*864e5).toISOString().split('T')[0],assignee:'HK',ref:'IEC 62485-3 §10.3',station:st,status:'ok',notes:'',history:[]});added++;}
+    });
+  });
+  // OTDR tests for fiber routes
+  (DB.fiber||[]).forEach(r=>{
+    const id='MT-AUTO-'+Date.now()+Math.random().toString(36).slice(2);
+    const exists=(DB.maintenance.tasks||[]).some(t=>t.asset===r.name&&t.taskType==='OTDR Fiber Test (IEC 61300)');
+    if(!exists){DB.maintenance.tasks.push({id,taskType:'OTDR Fiber Test (IEC 61300)',asset:r.name,assetType:'Fiber Route',interval:365,lastDone:'',nextDue:new Date(Date.now()+365*864e5).toISOString().split('T')[0],assignee:'SR',ref:'IEC 61300-3-35',station:'',status:'ok',notes:'',history:[]});added++;}
+  });
+  // Protection tests
+  (DB.protection||[]).filter(p=>p.stat==='active').forEach(p=>{
+    const id='MT-AUTO-'+Date.now()+Math.random().toString(36).slice(2);
+    const exists=(DB.maintenance.tasks||[]).some(t=>t.asset===p.line&&t.taskType==='Protection Functional Test (IEC 61850)');
+    if(!exists){DB.maintenance.tasks.push({id,taskType:'Protection Functional Test (IEC 61850)',asset:p.line,assetType:'Protection Link',interval:180,lastDone:'',nextDue:new Date(Date.now()+180*864e5).toISOString().split('T')[0],assignee:'HK',ref:'IEC 61850-10',station:p.loc||'',status:'ok',notes:'',history:[]});added++;}
+  });
+  saveDB();renderMaintenance();updateStats();alert('Auto-generated '+added+' new maintenance tasks.');
+}
+
+// ===== CARs =====
+let carFilter='all';
+function filtC(f,btn){carFilter=f;document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderCARs();}
+function renderCARs(){
+  let cars=DB.cars||[];
+  if(carFilter==='open')cars=cars.filter(c=>c.stat==='open');
+  else if(carFilter==='in_progress')cars=cars.filter(c=>c.stat==='in_progress');
+  else if(carFilter==='closed')cars=cars.filter(c=>c.stat==='closed');
+  else if(carFilter==='critical')cars=cars.filter(c=>c.lvl==='critical');
+  const all=DB.cars||[];
+  const oc=all.filter(c=>c.stat==='open').length,ip=all.filter(c=>c.stat==='in_progress').length,cl=all.filter(c=>c.stat==='closed').length,cr=all.filter(c=>c.lvl==='critical').length;
+  document.getElementById('carStats').innerHTML=`<div class="kpi-tile"><div class="kv" style="color:var(--red);">${oc}</div><div class="kl">Open</div></div><div class="kpi-tile"><div class="kv" style="color:var(--ora);">${ip}</div><div class="kl">In Progress</div></div><div class="kpi-tile"><div class="kv" style="color:var(--grn);">${cl}</div><div class="kl">Closed</div></div><div class="kpi-tile"><div class="kv" style="color:var(--red);">${cr}</div><div class="kl">Critical</div></div>`;
+  document.getElementById('carList').innerHTML=cars.map(c=>`<div class="car-item"><div class="car-hdr"><span class="bd0 ${c.lvl==='critical'?'bw':c.lvl==='warning'?'bsc':'bf'}">${c.lvl||'info'}</span><span style="font-weight:700;font-size:9px;">${c.item||'—'}</span><span class="bd0 ${c.stat==='open'?'bopen':c.stat==='in_progress'?'bprog':'bclosed'}" style="margin-left:auto;">${c.stat||'—'}</span></div><div style="font-size:7px;color:var(--tx2);margin-bottom:6px;">${c.desc||'—'}</div><div class="car-meta"><div class="cmi"><div class="k">Station</div><div class="v">${c.station||'—'}</div></div><div class="cmi"><div class="k">Assigned</div><div class="v">${c.own||'—'}</div></div><div class="cmi"><div class="k">Due Date</div><div class="v" style="color:${c.due&&new Date(c.due)<new Date()?'var(--red)':'var(--tx)'};">${c.due||'—'}</div></div></div>${c.close?`<div style="font-size:7px;color:var(--grn);margin-top:5px;border-top:1px solid var(--bd);padding-top:4px;">✓ Evidence: ${c.close}</div>`:''}<div style="margin-top:6px;display:flex;gap:4px;"><select style="background:var(--bg3);border:1px solid var(--bd2);border-radius:2px;color:var(--tx);font-family:inherit;font-size:7px;padding:2px 4px;" onchange="updateCARStatus('${c.id}',this.value)"><option value="open" ${c.stat==='open'?'selected':''}>Open</option><option value="in_progress" ${c.stat==='in_progress'?'selected':''}>In Progress</option><option value="closed" ${c.stat==='closed'?'selected':''}>Closed</option></select></div></div>`).join('')||'<div style="font-size:8px;color:var(--tx3);padding:10px 0;">No CARs match filter.</div>';
+}
+function updateCARStatus(id,stat){
+  const c=(DB.cars||[]).find(x=>x.id===id);if(c){logChange('CAR',id+' status',c.stat,stat);c.stat=stat;saveDB();renderCARs();updateStats();}
+}
+
+// ===== CHANGELOG =====
+function renderChangelog(){
+  document.getElementById('clBody').innerHTML=(DB.changelog||[]).map(c=>`<tr><td class="cl-time">${c.ts?c.ts.replace('T',' ').split('.')[0]:'—'}</td><td style="color:var(--ac4);">${c.user||'—'}</td><td>${c.station||'—'}</td><td>${c.recType||'—'}</td><td>${c.field||'—'}</td><td style="color:var(--red);">${c.prev||'—'}</td><td style="color:var(--grn);">${c.newv||'—'}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--tx3);padding:12px;">No changes recorded yet.</td></tr>';
+}
+function clearLog(){if(confirm('Clear change log?')){DB.changelog=[];saveDB();renderChangelog();}}
+
+// ===== GLOBAL SEARCH =====
+function globalSearch(q){
+  q=q.trim().toLowerCase();
+  const ov=document.getElementById('srchOv');
+  if(!q){ov.classList.remove('vis');return;}
+  const res=[];
+  const st=DB.activeSt;
+  (DB.odf[st]||[]).forEach(c=>{if(JSON.stringify(c).toLowerCase().includes(q))res.push({type:'ODF Core',id:'Core '+c.core,desc:c.from+'→'+c.to,tab:'odf'});});
+  (DB.equipment[st]||[]).forEach(e=>{if(JSON.stringify(e).toLowerCase().includes(q))res.push({type:'Equipment',id:e.type,desc:e.serial+' '+e.loc,tab:'equipment'});});
+  (DB.power[st]||[]).forEach(p=>{if(JSON.stringify(p).toLowerCase().includes(q))res.push({type:'Power System',id:p.type,desc:p.make+' '+p.rating,tab:'power'});});
+  DB.splices.forEach(s=>{if(JSON.stringify(s).toLowerCase().includes(q))res.push({type:'Splice Joint',id:s.id,desc:s.route,tab:'map'});});
+  DB.protection.forEach(p=>{if(JSON.stringify(p).toLowerCase().includes(q))res.push({type:'Protection',id:p.line,desc:p.lied+' → '+p.rem,tab:'protection'});});
+  DB.plc.forEach(p=>{if(JSON.stringify(p).toLowerCase().includes(q))res.push({type:'PLC',id:p.equipment+' '+p.channel,desc:p.station+' → '+p.remStation,tab:'plc'});});
+  (DB.cars||[]).forEach(c=>{if(JSON.stringify(c).toLowerCase().includes(q))res.push({type:'CAR',id:c.id,desc:c.item,tab:'gaps'});});
+  (DB.ipReg[st]||[]).forEach(i=>{if(JSON.stringify(i).toLowerCase().includes(q))res.push({type:'IP',id:i.ip,desc:i.device,tab:'ip'});});
+  document.getElementById('srchTitle').textContent=res.length+' results for "'+q+'"';
+  document.getElementById('srchRes').innerHTML=res.slice(0,20).map(r=>`<div style="padding:3px 0;border-bottom:1px solid var(--bd);display:flex;gap:6px;align-items:center;cursor:pointer;" onclick="showTab('${r.tab}');clearSearch()"><span class="bd0 bf">${r.type}</span><span style="font-size:8px;font-weight:600;">${r.id}</span><span style="font-size:7px;color:var(--tx3);">${r.desc}</span></div>`).join('')||'<div style="font-size:8px;color:var(--tx3);padding:4px 0;">No matches.</div>';
+  ov.classList.add('vis');
+}
+function clearSearch(){document.getElementById('gsearch').value='';document.getElementById('srchOv').classList.remove('vis');}
+
+// ===== QUICK QUERIES =====
+function runQ(q){
+  let res=[];let title='';
+  if(q==='gaps_critical'){title='Critical CARs';res=(DB.cars||[]).filter(c=>c.lvl==='critical'&&c.stat==='open').map(c=>({type:'CAR',id:c.id,desc:c.item+' — '+c.station,tab:'gaps'}));}
+  else if(q==='single_charger'){title='Single-Charger Stations (SPOF)';Object.entries(DB.power).forEach(([st,pws])=>pws.filter(p=>p.red==='no').forEach(p=>res.push({type:'Power SPOF',id:st,desc:p.type+' '+p.make+' '+p.rating,tab:'power'})));}
+  else if(q==='placeholder_dirs'){title='Unconfirmed Protection Dirs';res=(DB.protection||[]).filter(p=>p.stat==='gap'||(p.rem&&p.rem.includes('XXXX'))).map(p=>({type:'Protection',id:p.line,desc:'DIR unconfirmed — '+p.rem,tab:'protection'}));}
+  else if(q==='spare_cores'){title='Spare ODF Cores';Object.entries(DB.odf).forEach(([st,cs])=>cs.filter(c=>c.status==='spare').forEach(c=>res.push({type:'Spare Core',id:st+' Core '+c.core,desc:c.cable,tab:'odf'})));}
+  else if(q==='no_krone'){title='Stations Missing KRONE Docs';Object.entries(DB.krone).forEach(([st,blocks])=>{if(blocks.length===0)res.push({type:'Gap',id:st,desc:'No KRONE blocks documented',tab:'krone'});});}
+  else if(q==='batt_untested'){title='Batteries Never Tested';Object.entries(DB.power).forEach(([st,pws])=>pws.filter(p=>!p.lastTest&&p.type.includes('Charger')).forEach(p=>res.push({type:'Power',id:st,desc:p.type+' '+p.make+' — no test date',tab:'power'})));}
+  else if(q==='opt_marginal'){title='Low Optical Margin Routes';(DB.fiber||[]).forEach(r=>{const loss=(r.len||0)*0.35+(r.joints||0)*0.12+(r.conns||0)*0.3,margin=(r.tx!=null&&r.rx!=null)?r.tx-r.rx-loss:null;if(margin!==null&&margin<6)res.push({type:'Fiber Route',id:r.name,desc:'Margin: '+margin.toFixed(1)+'dB',tab:'fiber'});});}
+  else if(q==='plc_gap'){title='Undocumented PLC Links';res=(DB.plc||[]).filter(p=>p.status==='gap').map(p=>({type:'PLC Gap',id:p.station,desc:p.powerLine,tab:'plc'}));}
+  if(res.length===0)res=[{type:'Result',id:'None found',desc:'No records match this query.',tab:'overview'}];
+  document.getElementById('srchTitle').textContent=title+' ('+res.length+')';
+  document.getElementById('srchRes').innerHTML=res.slice(0,30).map(r=>`<div style="padding:3px 0;border-bottom:1px solid var(--bd);display:flex;gap:6px;align-items:center;cursor:pointer;" onclick="showTab('${r.tab}')"><span class="bd0 bw">${r.type}</span><span style="font-size:8px;font-weight:600;">${r.id}</span><span style="font-size:7px;color:var(--tx3);">${r.desc}</span></div>`).join('');
+  document.getElementById('srchOv').classList.add('vis');
+  showTab('overview');
+}
+function filterK(f,btn){document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+</script>
+
+<script>
+// ===== SAVE FUNCTIONS =====
+function v(id){return (document.getElementById(id)||{value:''}).value;}
+
+function saveSt(){
+  const id=v('f-scode').toLowerCase().replace(/[^a-z0-9]/g,'_');
+  if(!id)return;
+  if(!DB.stations[id]){DB.krone[id]=[];DB.patchPanels[id]=[];DB.equipment[id]=[];DB.alarms[id]=[];DB.odf[id]=[];DB.cables[id]=[];DB.power[id]=[];DB.ipReg[id]=[];DB.pabx[id]=[];}
+  DB.stations[id]={name:v('f-sname'),code:v('f-scode').toUpperCase(),voltage:v('f-svolt'),region:v('f-sreg'),gps:v('f-sgps'),engineer:v('f-seng'),mx:parseInt(v('f-smx'))||450,my:parseInt(v('f-smy'))||320,notes:v('f-snotes')};
+  if(!DB.nodes[id])DB.nodes[id]={x:parseInt(v('f-smx'))||450,y:parseInt(v('f-smy'))||320,color:'#00c8ff',r:7,label:v('f-sname')};
+  saveDB();closeM('addStation');updateStats();logChange('Station',id,'—','Added/Updated');
+  const nb=document.querySelector('.sb-sec:first-child');
+  if(nb){const ni=document.createElement('div');ni.className='ni';ni.innerHTML=`<span class="ico">🏭</span>${DB.stations[id].name}<span class="nb">0</span>`;ni.onclick=()=>{selectSt(id);navA(ni);};nb.appendChild(ni);}
+}
+
+function saveKrone(){
+  const st=DB.activeSt,bid=v('f-kbid');if(!bid)return;
+  DB.krone[st]=DB.krone[st]||[];
+  let block=DB.krone[st].find(b=>b.blockId===bid);
+  if(!block){block={blockId:bid,panel:v('f-kpanel'),type:v('f-ktype'),drg:v('f-kdrg'),pairs:[]};DB.krone[st].push(block);}
+  const pnum=parseInt(v('f-kpnum'));
+  if(pnum){
+    const pair={num:pnum,ca:v('f-kpca'),cb:v('f-kpcb'),from:v('f-kpfrom'),to:v('f-kpto'),traffic:v('f-kptraffic'),signal:v('f-kpsig'),verified:v('f-kpver')};
+    const ei=block.pairs.findIndex(p=>p.num===pnum);
+    if(ei>=0)block.pairs[ei]=pair;else block.pairs.push(pair);
+    block.pairs.sort((a,b)=>a.num-b.num);
+  }
+  saveDB();closeM('addKrone');renderKrone();updateStats();logChange('KRONE',bid,'—','Pair added/updated');
+}
+
+function savePatch(){
+  const st=DB.activeSt,pid=v('f-ppid');if(!pid)return;
+  DB.patchPanels[st]=DB.patchPanels[st]||[];
+  let pp=DB.patchPanels[st].find(p=>p.panelId===pid);
+  if(!pp){pp={panelId:pid,type:v('f-pptype'),numPorts:parseInt(v('f-ppn'))||24,location:v('f-pploc'),ports:[]};DB.patchPanels[st].push(pp);}
+  const pn=parseInt(v('f-pppn'));
+  if(pn){
+    const port={num:pn,incomer:v('f-ppinc'),jumper:v('f-ppjmp'),traffic:v('f-pptraf'),tx:v('f-pptx'),rx:v('f-pprx'),sg:v('f-ppsg'),status:v('f-ppstat')};
+    const ei=pp.ports.findIndex(p=>p.num===pn);
+    if(ei>=0)pp.ports[ei]=port;else pp.ports.push(port);
+    pp.ports.sort((a,b)=>a.num-b.num);
+  }
+  saveDB();closeM('addPatch');renderPatch();logChange('Patch Panel',pid,'—','Port added');
+}
+
+function saveOdf(){
+  const st=DB.activeSt;
+  const core={core:parseInt(v('f-ocore')),cable:v('f-ocable'),color:v('f-ocolor'),from:v('f-ofrom'),fport:v('f-ofport'),to:v('f-oto'),tport:v('f-otport'),traffic:v('f-otraffic'),txrx:v('f-otxrx'),sg:v('f-osg'),std:v('f-ostd'),conn:v('f-oconn'),status:v('f-ostat'),notes:v('f-onotes')};
+  if(!core.core)return;
+  DB.odf[st]=DB.odf[st]||[];
+  const ei=DB.odf[st].findIndex(c=>c.core===core.core);
+  if(ei>=0)DB.odf[st][ei]=core;else DB.odf[st].push(core);
+  DB.odf[st].sort((a,b)=>a.core-b.core);
+  saveDB();closeM('addOdf');renderODF();updateStats();logChange('ODF',st+' Core '+core.core,'—','Added');
+}
+
+function saveCable(){
+  const st=DB.activeSt;
+  DB.cables[st]=DB.cables[st]||[];
+  DB.cables[st].push({ref:v('f-cref'),type:v('f-ctype'),from:v('f-cfrom'),to:v('f-cto'),len:v('f-clen'),cores:parseInt(v('f-ccores'))||0,drg:v('f-cdrg'),notes:v('f-cnotes')});
+  saveDB();closeM('addCable');renderODF();logChange('Cable',v('f-cref'),'—','Added');
+}
+
+function saveSplice(){
+  const sj={id:v('f-jid'),route:v('f-jroute'),gps:v('f-jgps'),chain:parseFloat(v('f-jchain'))||null,tower:v('f-jtower'),enc:v('f-jenc'),ctype:v('f-jctype'),cores:parseInt(v('f-jcores'))||null,spliced:parseInt(v('f-jspliced'))||null,method:v('f-jmethod'),date:v('f-jdate'),tech:v('f-jtech'),otdrDate:v('f-jotdr'),atten:parseFloat(v('f-jatten'))||null,mx:parseInt(v('f-jmx'))||0,my:parseInt(v('f-jmy'))||0,status:v('f-jstat'),notes:v('f-jnotes'),history:[]};
+  if(!sj.id)return;
+  const ei=DB.splices.findIndex(s=>s.id===sj.id);
+  if(ei>=0)DB.splices[ei]={...sj,history:DB.splices[ei].history||[]};else DB.splices.push(sj);
+  saveDB();closeM('addSplice');renderMap();logChange('Splice Joint',sj.id,'—','Added');
+}
+
+function saveEquip(){
+  const st=DB.activeSt;
+  DB.equipment[st]=DB.equipment[st]||[];
+  DB.equipment[st].push({type:v('f-etype'),serial:v('f-eserial'),loc:v('f-eloc'),make:v('f-emake'),year:v('f-eyear'),drg:v('f-edrg'),deps:v('f-edeps'),spof:v('f-ecrit'),mods:v('f-emods'),notes:v('f-enotes'),ports:[]});
+  saveDB();closeM('addEquip');renderEquipment();updateStats();logChange('Equipment',v('f-etype'),'—','Added');
+}
+
+function savePort(){
+  const st=DB.activeSt,ser=v('f-portequip'),slot=v('f-portslot');
+  const eq=(DB.equipment[st]||[]).find(e=>e.serial===ser)||(DB.equipment[st]||[])[0];
+  if(!eq)return;
+  eq.ports=eq.ports||[];
+  eq.ports.push({portId:'p'+Date.now().toString(36),slot,mod:v('f-portmod'),label:v('f-portlbl'),dir:v('f-portdir'),cable:v('f-portcab'),farEnd:v('f-portfe'),farEndPort:v('f-portfep'),traffic:v('f-porttraffic'),verified:v('f-portver'),notes:v('f-portnotes')});
+  saveDB();closeM('addPort');renderEquipment();logChange('Port',v('f-portlbl'),'—','Added to '+v('f-portmod'));
+}
+
+function saveAlarm(){
+  const st=DB.activeSt;
+  DB.alarms[st]=DB.alarms[st]||[];
+  DB.alarms[st].push({cardRef:v('f-almcard'),slot:v('f-almslot'),inputId:v('f-almid'),dir:v('f-almdir'),grp:v('f-almgrp'),src:v('f-almsrc'),desc:v('f-almdesc'),normalState:v('f-almns'),cable:v('f-almcab'),terminal:v('f-almterm'),status:v('f-almstat')});
+  saveDB();closeM('addAlarm');renderEquipment();logChange('Alarm',v('f-almid'),'—','Added');
+}
+
+function savePower(){
+  const st=DB.activeSt;
+  DB.power[st]=DB.power[st]||[];
+  DB.power[st].push({type:v('f-pwtype'),make:v('f-pwmake'),rating:v('f-pwrat'),bat:v('f-pwbat'),red:v('f-pwred'),mode:v('f-pwmode'),lastTest:v('f-pwtest'),cap:v('f-pwcap')?parseInt(v('f-pwcap')):null,nextTest:v('f-pwnext'),ac:v('f-pwac'),drg:v('f-pwdrg'),parent:v('f-pwparent'),loads:v('f-pwloads'),notes:''});
+  saveDB();closeM('addPower');renderPower();updateStats();logChange('Power',v('f-pwtype'),'—','Added');
+}
+
+function saveProt(){
+  DB.protection=DB.protection||[];
+  DB.protection.push({line:v('f-pline'),type:v('f-ptype'),loc:v('f-ploc'),lied:v('f-plied'),lmux:v('f-plmux'),lodf:v('f-plodf'),fib:v('f-pfib'),rodf:v('f-prodf'),rmux:v('f-prmux'),ried:v('f-pried'),rem:v('f-prem'),cab:v('f-pcab'),ver:v('f-pver'),vdate:v('f-pvdate'),stat:v('f-pstat'),notes:v('f-pnotes')});
+  saveDB();closeM('addProt');renderProtection();updateStats();logChange('Protection',v('f-pline'),'—','Added');
+}
+
+function savePLC(){
+  DB.plc=DB.plc||[];
+  DB.plc.push({id:'PLC-'+Date.now().toString(36),station:v('f-plcst'),equipment:v('f-plceq'),channel:v('f-plcch'),freq:v('f-plcfreq'),powerLine:v('f-plcline'),coupling:v('f-plccouple'),cap:v('f-plccap'),supply:v('f-plcsup'),remStation:v('f-plcrem'),remEquip:v('f-plcreq'),lastTest:v('f-plctest'),status:v('f-plcstat'),notes:v('f-plcnotes')});
+  saveDB();closeM('addPLC');renderPLC();updateStats();logChange('PLC',v('f-plcch'),'—','Added');
+}
+
+function saveRoute(){
+  DB.fiber=DB.fiber||[];
+  const r={id:'FR-'+(DB.fiber.length+1).toString().padStart(2,'0'),name:v('f-rname'),from:v('f-rfrom'),fromEq:v('f-rfromEq'),to:v('f-rto'),toEq:v('f-rtoEq'),ctype:v('f-rctype'),len:parseFloat(v('f-rlen'))||0,cores:parseInt(v('f-rcores'))||0,joints:parseInt(v('f-rjoints'))||0,conns:parseInt(v('f-rconns'))||4,tx:parseFloat(v('f-rtx'))||null,rx:parseFloat(v('f-rrx'))||null,traffic:v('f-rtraffic'),status:v('f-rstat'),color:'#00c8ff',fnid:v('f-rfnid'),tnid:v('f-rtnid'),notes:v('f-rnotes'),path:[]};
+  DB.fiber.push(r);
+  if(r.fnid&&r.tnid&&DB.nodes[r.fnid]&&DB.nodes[r.tnid]){DB.connections.push({from:r.fnid,to:r.tnid,color:'#00c8ff',dash:r.status==='gap',label:r.ctype});}
+  saveDB();closeM('addRoute');renderFiber();renderMap();logChange('Fiber Route',r.name,'—','Added');
+}
+
+function saveIP(){
+  const st=DB.activeSt;
+  DB.ipReg[st]=DB.ipReg[st]||[];
+  DB.ipReg[st].push({device:v('f-ipdev'),serial:v('f-ipser'),ip:v('f-ipaddr'),subnet:v('f-ipsubnet'),gw:v('f-ipgw'),vlan:v('f-ipvlan'),snmp:v('f-ipsnmp'),community:v('f-ipcomm'),nms:v('f-ipnms'),lastPing:v('f-ipverify'),notes:v('f-ipnotes')});
+  saveDB();closeM('addIP');renderIP();updateStats();logChange('IP',v('f-ipaddr'),'—','Added');
+}
+
+function saveMaint(){
+  DB.maintenance.tasks=DB.maintenance.tasks||[];
+  DB.maintenance.tasks.push({id:'MT-'+(DB.maintenance.tasks.length+1).toString().padStart(3,'0'),taskType:v('f-mttype'),asset:v('f-mtasset'),assetType:v('f-mtassttype'),interval:parseInt(v('f-mtinterval'))||365,lastDone:v('f-mtlast'),nextDue:v('f-mtnext'),assignee:v('f-mtassign'),ref:v('f-mtref'),station:v('f-mtst'),status:'ok',notes:v('f-mtnotes'),history:[]});
+  saveDB();closeM('addMaint');renderMaintenance();updateStats();logChange('Maintenance Task',v('f-mttype'),'—','Added');
+}
+
+function saveCAR(){
+  DB.cars=DB.cars||[];
+  DB.cars.push({id:'CAR-'+(DB.cars.length+1).toString().padStart(3,'0'),station:v('f-carst'),item:v('f-caritem'),lvl:v('f-carlvl'),own:v('f-carown'),due:v('f-cardue'),stat:v('f-carstat'),desc:v('f-cardesc'),close:v('f-carclose'),ts:Date.now()});
+  saveDB();closeM('addCAR');renderCARs();updateStats();logChange('CAR',v('f-caritem'),'—','Added');
+}
+
+function savePabx(){
+  const st=DB.activeSt;
+  DB.pabx[st]=DB.pabx[st]||[];
+  DB.pabx[st].push({station:st,sys:v('f-pxsys'),mod:v('f-pxmod'),fn:v('f-pxfn'),eth:v('f-pxeth'),g703:v('f-pxg703'),ddi:v('f-pxddi'),ext:v('f-pxext'),tg:v('f-pxtg'),stat:v('f-pxstat')});
+  saveDB();closeM('addPabx');renderPabx();logChange('PABX',v('f-pxmod'),'—','Added');
+}
+
+// ===== EXPORT =====
+function exportCSV(){
+  const st=DB.activeSt,rows=[['Core','Cable','Color','From Equip','From Port','To Equip','To Port','Traffic','TX/RX','SG','Standard','Connector','Status','Notes']];
+  (DB.odf[st]||[]).forEach(c=>rows.push([c.core,c.cable,c.color,c.from,c.fport,c.to,c.tport,c.traffic,c.txrx,c.sg,c.std,c.conn,c.status,c.notes]));
+  const csv=rows.map(r=>r.map(c=>'"'+(c||'')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='UETCL_ODF_'+st+'_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+}
+function exportJSON(){
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(DB,null,2));a.download='UETCL_DB_'+new Date().toISOString().split('T')[0]+'.json';a.click();
+}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  loadDB();
+  const saved=localStorage.getItem('uetcl_active_station');
+  if(saved&&DB.stations[saved])DB.activeSt=saved;
+  document.getElementById('cu').textContent=DB.user||'HK';
+  document.getElementById('hdr-st').textContent=(DB.stations[DB.activeSt]||{code:DB.activeSt.toUpperCase()}).code||DB.activeSt.toUpperCase();
+  updateStats();
+  renderOverview();
+  // Populate KRONE datalist
+  const kbl=document.getElementById('kbl');if(kbl){(DB.krone[DB.activeSt]||[]).forEach(b=>{const o=document.createElement('option');o.value=b.blockId;kbl.appendChild(o);});}
+});
+</script>
+</body>
+</html>
